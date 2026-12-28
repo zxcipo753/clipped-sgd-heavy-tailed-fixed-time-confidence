@@ -1,0 +1,26 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "Sharp Fixed-Time Confidence Exponents for Clipped SGD under Heavy-Tailed Noise",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "email": "qianpeng@student.unimelb.edu.au"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "How much confidence must a stochastic gradient method sacrifice to attain a given last-iterate rate when the horizon is unknown? We study smooth convex objectives and unbiased gradients with a bounded conditional central norm moment of order 1 < p ≤ 2. Each update is a nonnegative scalar multiple of the negative current observation. For q = p/(p−1) and 0 ≤ r ≤ 1/q, the smallest power of 1/δ compatible with a fixed-time error of order T^(−r), up to logarithms, is max{(2q+1)r−2, 0}/q uniformly over finite dimensions. On the line the denominator improves to q+1. The upper bounds use adaptive clipping after large movements and, on the line, a randomized search over intervals. The lower bound combines transverse displacements with first crossings of translated targets. For each prescribed dimension of at least two, the bounds leave a gap when r > 2/(2q+1).",
+  "keywords": [
+    "stochastic convex optimization",
+    "gradient clipping",
+    "heavy-tailed noise",
+    "last-iterate convergence",
+    "minimax bounds"
+  ]
+}
