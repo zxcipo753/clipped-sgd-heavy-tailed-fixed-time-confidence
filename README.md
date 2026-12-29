@@ -4,9 +4,9 @@ Qian Peng and Peiwei Wu
 December 28, 2026  
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[First public deposit](https://doi.org/10.5281/zenodo.25707933) · [Project repository](https://github.com/zxcipo753/clipped-sgd-heavy-tailed-fixed-time-confidence)
+[Project archive](https://doi.org/10.5281/zenodo.25707932) · [Project repository](https://github.com/zxcipo753/clipped-sgd-heavy-tailed-fixed-time-confidence)
 
-The first deposit contains the original dimension and line bounds. The manuscript in this directory also proves converses for preassigned schedules and lower bounds for adaptive rules without a confidence input. The DOI above identifies the original deposit.
+The first deposit contains the original dimension and line bounds. The manuscript in this directory also proves converses for preassigned schedules and lower bounds for adaptive rules without a confidence input. The project DOI links to the latest public deposit.
 
 ## The question
 
@@ -37,13 +37,28 @@ Open `main.pdf` or build `main.tex` with Tectonic. The source is self-contained.
 
 ```sh
 mkdir -p build
-SOURCE_DATE_EPOCH=1798488000 tectonic -C --keep-logs -o build main.tex
+SOURCE_DATE_EPOCH=1798488000 tectonic --only-cached -Z deterministic-mode -o build main.tex
 python3 -I -B verify.py
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-The supplied PDF uses Tectonic 0.17.0. The script requires Python 3.8 or later with assertions enabled and uses only the standard library. It checks rational exponent identities, finite oracle paths, the response pairing, the recovery record and the window and slot estimates, excess distances and the linear taper in Theorem 7. It also tests block parameters on a logarithmic scale. The general results follow from the proofs in the manuscript.
+The supplied PDF uses Tectonic 0.17.0. The script requires Python 3.8 or later in normal or optimized mode and uses only the standard library. It checks rational exponent identities, finite oracle paths, the response pairing, the recovery record and the window and slot estimates, excess distances and the linear taper in Theorem 7. It also tests block parameters on a logarithmic scale. The general results follow from the proofs in the manuscript.
 
-The formalization described in Section 8 concerns selected arguments for the original bounds. It uses the older constants and does not cover the new schedule converses or the results without confidence input. No formal proof archive is included here.
+The checksum manifest covers exactly `main.tex`, `main.pdf`, `verify.py`, `README.md` and `CITATION.cff`. It excludes the repository metadata file `.zenodo.json`.
 
-The checksum manifest covers the manuscript, PDF, script, citation file, this guide and the hidden metadata file `.zenodo.json`.
+## Lean 4 verification
+
+`ClippedSGD-lean4-e2e-v111.tar.gz` contains Lean 4 proofs of Theorems 1, 5, 6 and 7 and Lemmas 2–4. The proofs allow a history-dependent conditional oracle and evaluate the last iterate at each deterministic time. The two sweeps on the line and the choice of recovery parameters are described in the paper under “Formalization” and in `SCOPE.md`. Appendix A and the numerical examples in `verify.py` are separate.
+
+Extract the archive into an empty directory. From that directory, run the following checks with the path to the manuscript.
+
+```sh
+python3 -I -B checks/scope.py /path/to/main.tex
+python3 -I -B checks/trace.py
+```
+
+The first check matches statement text and locations to both declaration inventories. The second follows references in the exported types and proof terms and checks the reported axiom sets. The companion README gives instructions for kernel replay.
+
+## Author contributions and use of AI
+
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.

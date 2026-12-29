@@ -1382,22 +1382,21 @@ The line search also relies on geometry specific to one dimension. Projecting $(
 
 \subsection*{Formalization}
 
-The Lean~4 development covers selected arguments.
-For Lemma~\ref{progress}, \texttt{coupled\_budget} derives the progress
-inequality given coupled transitions, bounds on the probabilities of
-fresh draws and the two marginal risk bounds. Constructing these
-experiments from an arbitrary scalar rule is an analytic step.
-For the adaptive record, \texttt{late\_endpoint} proves the conditional
-estimate of Lemma~\ref{fixed} with coefficient $192$.
-For Lemma~\ref{compare}, \texttt{raw\_window} derives the comparison with
-coefficient $74240$ from the oracle assumptions, subject to the radius,
-projection, step and block cost conditions on the path.
-The one-dimensional obstruction above $1/q$ is proved by
-\texttt{above\_statistical\_rate} using a quadratic and a two-outcome
-oracle tree. The improved constants, the preassigned record, the
-assembly of the horizon-free algorithms, the optimality assertions
-for $r\le1/q$ and Theorems~\ref{preset}--\ref{limited} are proved
-here analytically.
+The Lean~4 companion proves all seven numbered results. Its upper
+bounds allow the conditional oracle in \eqref{oracle}. For
+Theorem~\ref{main} the uniform rule permits recovery in early blocks
+and uses $C=2\cdot10^{21}$ and $\nu=2$. On the line, two opposite
+sweeps share a random offset. Motion uses a recovery record in
+Theorem~\ref{main} and a linear taper in Theorem~\ref{limited}.
+For $r>0$ the schedules proving Theorem~\ref{preset} use steps
+$1/(4t\,b(t))$, radii $4b(t)^{1-q}$ and $\nu=3$.
+
+The proofs of Lemmas~\ref{fixed} and~\ref{compare} give $16$ and
+$400$, respectively. The preassigned record is the adaptive record
+with $(\epsilon,h)$ replaced by $(\epsilon h,1)$.
+The file \texttt{SCOPE.md} describes the hypotheses and constructions.
+The script \texttt{checks/scope.py} matches the numbered statements
+to the Lean declarations. Appendix~\ref{packing} is outside this scope.
 
 \subsection*{Finite checks}
 
@@ -1408,7 +1407,8 @@ sign reversal under common future noise and the partition used to
 charge the selected draws. The script separately enumerates
 the two joint probabilities in Appendix~\ref{packing} and checks
 the layer exponents in Theorem~\ref{noinput} and the excess-distance
-and taper estimates in Theorem~\ref{limited}. The general proofs are analytic.
+and taper estimates in Theorem~\ref{limited}. These finite checks are
+independent of the Lean proofs.
 
 \appendix
 \section{A packing comparison without convexity}\label{packing}
@@ -1436,7 +1436,7 @@ Some fixed center thus forces gap at least $s^2/16$ with probability at least $1
 This excludes $r>2/(q+d)$ at fixed confidence in this larger objective class. The loss here measures global suboptimality and gives no stationarity conclusion.
 
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{9}
 \bibitem{ag}
@@ -1445,9 +1445,9 @@ Siddharth Agrawal.
 \newblock \href{https://doi.org/10.5281/zenodo.25608491}{Zenodo, doi:10.5281/zenodo.25608491}, 2026.
 
 \bibitem{chez}
-Savelii Chezhegov, Daniela A. Parletta, Andrea Paudice, and Eduard Gorbunov.
+Savelii Chezhegov, Daniela Angela Parletta, Andrea Paudice, and Eduard Gorbunov.
 \newblock High-probability bounds for the last iterate of clipped SGD.
-\newblock In \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/03382840834c7fbdc1e882fac11904d6-Abstract-Conference.html}{\emph{International Conference on Learning Representations}}, 2026.
+\newblock In \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/03382840834c7fbdc1e882fac11904d6-Abstract-Conference.html}{\emph{International Conference on Learning Representations}}, pp.~1280--1310, 2026.
 
 \bibitem{jiang}
 Wei Jiang, Haomin Bai, and Zechao Li.

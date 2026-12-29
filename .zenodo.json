@@ -2,7 +2,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "title": "Sharp Fixed-Time Confidence Exponents for Clipped SGD under Heavy-Tailed Noise",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "At the last-iterate rate T^(−1/2) under finite variance, the optimal confidence exponent is 1/2 for preassigned clipping schedules, 1/4 for adaptive scalar updates uniformly over dimensions, and 1/6 for adaptive scalar updates on the line, up to logarithms. These rules know the failure probability δ and operate without a horizon. For smooth convex objectives with one conditionally unbiased observation per step and a bounded central norm moment of order 1 < p ≤ 2, write q = p/(p−1) and F = max{(2q+1)r−2, 0}. At rate T^(−r), 0 ≤ r ≤ 1/q, the respective powers of 1/δ are F, F/q and F/(q+1). The preassigned lower bound allows random schedules and i.i.d. additive noise on the line. Without δ as input, the sharp preassigned power rises to F/((q+1)r−1) for r > 2/(2q+1). In this range a dimension-dependent lower bound rules out F/q even for adaptive scalar updates on the line. If the scalar coefficients on observations with norm in (0, 1] have deterministic upper bounds summing to order T^r up to logarithms, the sharp adaptive powers without δ in this range are F/r on the line and F/((q+1)r−1) in dimension at least two. The guarantee is evaluated separately at each deterministic time.",
+  "description": "At the last-iterate rate T^(−1/2) under finite variance, the optimal confidence exponent is 1/2 for preassigned clipping schedules, 1/4 for adaptive scalar updates uniformly over dimensions, and 1/6 for adaptive scalar updates on the line, up to logarithms. These rules know the failure probability δ and operate without a horizon. For smooth convex objectives with one conditionally unbiased observation per step and a bounded central norm moment of order 1 < p ≤ 2, write q = p/(p−1) and F = max{(2q+1)r−2, 0}. At rate T^(−r), 0 ≤ r ≤ 1/q, the respective powers of 1/δ are F, F/q and F/(q+1). The preassigned lower bound allows random schedules and i.i.d. additive noise on the line. Without δ as input, the sharp preassigned power rises to F/((q+1)r−1) for r > 2/(2q+1). In this range a dimension-dependent lower bound rules out F/q even for adaptive scalar updates on the line. If the scalar coefficients on observations with norm in (0, 1] have deterministic upper bounds summing to order T^r up to logarithms, the sharp adaptive powers without δ in this range are F/r on the line and F/((q+1)r−1) in dimension at least two. The guarantee is evaluated separately at each deterministic time. The Lean 4 companion proves the four numbered theorems and three numbered lemmas.",
   "keywords": [
     "stochastic convex optimization",
     "gradient clipping",
@@ -30,6 +30,18 @@
       "relation": "isSupplementedBy",
       "resource_type": "software",
       "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25707932",
+      "relation": "isVersionOf",
+      "scheme": "doi"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "type": "ContactPerson"
     }
   ]
 }
