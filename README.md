@@ -1,67 +1,49 @@
 # Sharp Fixed-Time Confidence Exponents for Clipped SGD under Heavy-Tailed Noise
 
 Qian Peng and Peiwei Wu  
-Version 1.0.0 · December 28, 2026
+December 28, 2026  
+Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-Correspondence goes to Qian Peng at qianpeng@student.unimelb.edu.au.
+[First public deposit](https://doi.org/10.5281/zenodo.25707933) · [Project repository](https://github.com/zxcipo753/clipped-sgd-heavy-tailed-fixed-time-confidence)
 
-## Result
+The first deposit contains the original dimension and line bounds. The manuscript in this directory also proves converses for preassigned schedules and lower bounds for adaptive rules without a confidence input. The DOI above identifies the original deposit.
 
-A horizon-free rule takes one stochastic gradient at its current point and moves by a nonnegative scalar multiple of the negative observation. It returns the updated point. The rule knows the confidence level. The error bound holds separately at each deterministic time, and the success event may depend on that time.
+## The question
 
-For a smooth convex objective and an unbiased oracle with bounded conditional central norm moment of order $1<p\le 2$, put $q=p/(p-1)$ and $F=[(2q+1)r-2]_+$. At time exponent $0\le r\le 1/q$, the optimal power of $1/\delta$ in the last-iterate gap bound, up to logarithms, is
+A horizon-free method gets one stochastic gradient at its current point. It moves by a nonnegative multiple of the negative observation and returns the resulting point, including when it takes a zero step. The objective is smooth and convex. Noise is conditionally centered with a bounded central norm moment of order $1<p\le 2$. For each deterministic $T$ and failure probability $\delta$, the target is a last-iterate objective gap of order $T^{-r}\delta^{-c}$ up to logarithms. The exceptional event can depend on both parameters.
 
-- $F/q$ uniformly over all finite dimensions,
-- $F/(q+1)$ on the real line.
+Write $q=p/(p-1)$, $\beta=2/(2q+1)$ and $F=[(2q+1)r-2]_+$. All the models below attain $c=0$ through $r=\beta$. None permits $r>1/q$. For $\beta<r\le 1/q$ the exponents are as follows.
 
-For prescribed $d\ge 2$, the bounds are
+| Rule | With $\delta$ | Without $\delta$ |
+| --- | --- | --- |
+| Preassigned, any dimension | $F$ | $F/((q+1)r-1)$ |
+| Adaptive, uniform over dimensions | $F/q$ | at least $F/[q((q+1)r-1)]$ |
+| Adaptive, on the line | $F/(q+1)$ | at least $F/(1-q+q^2r)$ |
 
-$$
-\frac{F}{q+(q-1)/(q^d-1)}\le c_d^\star(r,p)\le\frac{F}{q}.
-$$
+A preassigned schedule can draw a random seed before the run. Its lower bounds hold even for i.i.d. additive noise on the line. An adaptive scalar may depend on the observation just drawn. The uniform upper bound with confidence input uses predictable step sizes and clipping radii. Without the confidence input the same rule and seed law must serve all confidence levels. The precise adaptive exponent in that case remains undetermined above $\beta$ in the unrestricted class.
 
-They coincide for $r\le 2/(2q+1)$. The exact value above this breakpoint remains open in each such dimension. At $p=2$ and $r=1/2$, the two-dimensional interval is $[3/14,1/4]$.
+For an adaptive rule without confidence input, suppose the scalar multiplying the current observation is at most a deterministic $A_t$ whenever $0<\|g_t\|\le1$, with $\sum_{t\le T}A_t=O(T^r)$ up to logarithms. For $\beta<r\le 1/q$ the sharp power under this condition is $F/r$ on the line and $F/((q+1)r-1)$ in every dimension at least two. Both equal one at $r=1/q$. A bound on the realized sum alone would be weaker.
 
 ## Reading the paper
 
-Open `main.pdf` for the preprint. Section 1 states the oracle assumptions and Theorem 1. Section 2 gives the multiscale lower bound. Sections 3 and 4 prove the uniform upper bound. Section 5 treats the line. Section 6 discusses the remaining gap. Appendix A gives an auxiliary packing argument without convexity, with joint probabilities computed using a seeded run fed zero replies.
+- Sections 1–2 give the model and the fixed-dimension lower bound. With confidence supplied, the interval for dimension $d\ge 2$ is $[F/(q+(q-1)/(q^d-1)), F/q]$.
+- Sections 3–5 prove the upper bounds with confidence supplied. [Agrawal](https://doi.org/10.5281/zenodo.25608491) established the dimension-uniform exponent. The proof here attains it with a squared logarithm. A randomized interval search gives the sharp power on the line.
+- Section 6 proves both preassigned converses and includes a proof of the matching upper bound without confidence input. [Peng, Tang and Jia](https://arxiv.org/abs/2610.33381) gave the preassigned upper exponents.
+- Section 7 derives the adaptive lower bounds without confidence input, including a necessary inequality in every fixed dimension. It also gives the matching bounds under a deterministic envelope on small observations. Section 8 discusses the dimension gap with confidence supplied. Appendix A concerns global suboptimality without convexity.
 
-## Reproduce the checks
+## Reproducibility
 
-From this directory, use Python 3.9 or later with assertions enabled.
-
-```sh
-python3 -I -B verify.py
-```
-
-The standalone script uses only the standard library. It reads no data files and requires no network access. A successful run exits with status 0 and ends with `PASS - finite checks only, not a formal proof`.
-
-| Check | Cases |
-| --- | ---: |
-| Rational exponent identities and strict inequalities | 3,200 |
-| Finite dimension witnesses | 90 |
-| Seed, center and coin paths in the packing comparison | 20,468 |
-| Two-dimensional oracle leaves | 1,296 |
-| Adaptive and static record leaves | 15,625 each |
-| Projected and frozen potential transitions | 776 and 184 |
-| Spatial grid and offset counts | 27,020 |
-| Log-scale block parameters | 630 |
-
-The record examples use synthetic costs with enlarged test rates. The script also retains auxiliary regression checks for deterministic steps, refresh budgets, median updates, momentum and contraction. These checks test finite identities and examples. The proofs in the paper establish the general claims.
-
-## Build and integrity
-
-The self-contained LaTeX source is `main.tex`. It uses the article class and the geometry, amsmath, amssymb, amsthm, booktabs and hyperref packages. To build a separate copy using Tectonic with its bundle cached locally, run
+Open `main.pdf` or build `main.tex` with Tectonic. The source is self-contained. With the TeX bundle cached locally, the following commands build a separate copy and run the finite checks.
 
 ```sh
 mkdir -p build
 SOURCE_DATE_EPOCH=1798488000 tectonic -C --keep-logs -o build main.tex
-```
-
-The release PDF was compiled with Tectonic 0.17.0. Other TeX installations may produce different PDF bytes. Check the supplied files before making edits.
-
-```sh
+python3 -I -B verify.py
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-The manifest covers the five visible release files other than the manifest itself. The hidden Zenodo metadata file is excluded. Use `CITATION.cff` for citation metadata and `.zenodo.json` for preprint metadata.
+The supplied PDF uses Tectonic 0.17.0. The script requires Python 3.8 or later with assertions enabled and uses only the standard library. It checks rational exponent identities, finite oracle paths, the response pairing, the recovery record and the window and slot estimates, excess distances and the linear taper in Theorem 7. It also tests block parameters on a logarithmic scale. The general results follow from the proofs in the manuscript.
+
+The formalization described in Section 8 concerns selected arguments for the original bounds. It uses the older constants and does not cover the new schedule converses or the results without confidence input. No formal proof archive is included here.
+
+The checksum manifest covers the manuscript, PDF, script, citation file, this guide and the hidden metadata file `.zenodo.json`.

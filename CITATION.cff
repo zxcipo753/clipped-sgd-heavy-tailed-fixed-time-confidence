@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "Please cite this release when using the preprint or its verification code."
+message: "Please cite the authors and the manuscript when using these results or the accompanying code."
 type: software
 title: "Sharp Fixed-Time Confidence Exponents for Clipped SGD under Heavy-Tailed Noise"
 authors:
@@ -10,7 +10,7 @@ authors:
   - given-names: "Peiwei"
     family-names: "Wu"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-28"
 keywords:
   - "stochastic convex optimization"

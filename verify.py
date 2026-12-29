@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Finite checks for fixed-time confidence exponents in clipped SGD.
 
-Run with Python 3.9 or later and assertions enabled. The exact checks use
+Run with Python 3.8 or later and assertions enabled. The exact checks use
 rational arithmetic. Large block parameters are tested in logarithmic form.
-The auxiliary comparisons are regression tests, separate from the theorem.
+These examples are independent of the general analytic proofs.
 """
 import math
 from fractions import Fraction as F
@@ -44,6 +44,10 @@ def exponents():
             for i in range(1, 11):
                 r = beta + (alpha - beta) * F(i, 10)
                 f = (2 * q + 1) * r - 2
+                z0 = 1 / (2 * q + 1)
+                u0 = (beta + r - z0 * F(99, 100) * f) / 2
+                assert 0 < 1 - q * u0 < z0 and 1 - (q + F(1, 2)) * u0 < 0
+                assert F(1, 2) - q * u0 < 0
                 assert 0 < q * f <= 1 and (1 - q * f) * beta + q * f * alpha == r
                 assert r - z * f / (1 + 2 * A) == beta
                 for m in (1, q, q + 1):
@@ -238,10 +242,10 @@ def record_tree():
                     )
                     nxt.append((w, p * prob, cs, rs))
                     avg += p * w
-                assert avg <= (B0 if v < a else v - min(ceiling, v) / 2)
+                assert avg <= (B0 if v < a else v - 3 * min(ceiling, v) / 4)
             nodes = nxt
             tailmass = sum(node[1] for node in nodes if node[0] > 1)
-            assert 0 < tailmass <= sum(B0 / (1 + i * ceiling / 2) for i in range(step + 1))
+            assert 0 < tailmass <= sum(B0 / (1 + 3 * i * ceiling / 4) for i in range(step + 1))
         assert sum(node[1] for node in nodes) == 1
         print("Static" if static else "Adaptive", "record leaves", len(nodes))
     assert (False, False, False) in regimes and (False, False, True) in regimes
@@ -300,73 +304,274 @@ def line_slots():
                     for i in range(1, J + 1)
                     if sign * x < -1 + i * gap <= sign * x + 2 * h
                 ]
-                assert len(poss) <= 4
+                assert len(poss) <= 3
                 candidates.update(poss)
             for time in range(1, 2 * J + 1):
                 n = sum(time - offset in candidates for offset in range(J))
-                assert F(n, J) <= 4 * h
+                assert F(n, J) <= 3 * h
                 count += 1
     print("Absolute spatial grid and offset tests", count)
 
 
-def static_pieces():
-    b = F(1, pow(2, 12))
-    mu = 8 * b
-    for q in [2, 3, 6]:
-        P = 64 * pow(mu, q)
-        cap = 2 * mu / P
-        for r in (mu / 2, mu, cap / 33, cap / 32, cap, cap * 10):
-            if r < cap / 32:
-                assert P * min(r, cap) <= min(r, mu) / 16
-    D = F(1, 64)
-    steps = [(F(1, 32), mu * 2), (F(1), mu / 16), (F(1, 16), mu), (F(1, 16), 1)]
-    assert sum(eta * min(mu, lam) / mu for eta, lam in steps) <= F(1, 4)
-    for sign in (-1, 1):
-        x = 4 * D * sign
-        for eta, lam in steps:
-            dx = eta * clip(x, lam)
-            assert abs(dx) <= 4 * D * eta * min(mu, lam) / mu
-            x -= dx
-            assert abs(x) >= 3 * D
-    print("Static spike persistence and clipping split passed")
+def preset_checks():
+    """Check both length grids and pair entire paths under a fixed seed."""
+    m, P = F(1, 256), F(1, 4096)
+    A = 2 * m / P
+    assert P * (2*m - A) + (1-P)*2*m == 0
+    assert P * A**2 + (2*m)**2 <= 1
+
+    def phi(key, x):
+        if not x or key == 0:
+            return F(0)
+        if key == 1:
+            return min(x / 8, F(3, 4))
+        if key == 2:  # Nonconcave, with nonincreasing response/input.
+            return max(min(x, F(1, 16)), x / 4)
+        if key == 3:  # Jump at the origin.
+            return F(1, 2)
+        if key == 4:
+            return x / 2
+        return 128 * min(1, 256*x)
+
+    def position(x, key, noise, s):
+        g = clip(x, s) + noise
+        return x - ((g > 0) - (g < 0)) * phi(key, abs(g))
+
+    paths, pairs, split, large = 0, 0, 0, 0
+    for seed in [(1, 4, 1, 4, 0), (3, 1, 2, 1, 4),
+                 (1, 3, 4, 5, 2), (4, 4, 4, 4, 4)]:
+        w = [phi(key, m) for key in seed]
+        d = [phi(key, A) for key in seed]
+        W = 1 + sum(w)
+        for rare in product((0, 1), repeat=len(seed)):
+            x = F(0)
+            for key, bit in zip(seed, rare):
+                x = 1 + position(x-1, key, 2*m - bit*A, m)
+            assert x <= 1 - W + 2*sum(t*b for t, b in zip(d, rare))
+            if x > F(1, 2):
+                assert sum(min(1, t/W)*b for t, b in zip(d, rare)) > F(1, 4)
+        for R in [F(1), F(4)]:
+            Bn = m*R/8
+            D0 = F(1, 4) if R == 1 else F(1, 2)
+            assert D0**2 == 128*Bn
+            levels = []
+            D = D0
+            while D <= min(R, W):
+                levels.append(D)
+                D *= 2
+            D = W
+            while D >= R:
+                levels.append(D)
+                D /= 2
+                large += 1
+            for y in [min(x, W) for x in d] + [min(W, F(j, 32)) for j in range(401)]:
+                assert y < D0 or any(y/4 <= D <= y for D in levels)
+            for D in levels:
+                ratio = max(1, R/D)
+                s, cap = m*ratio, D/(16*ratio)
+                assert huber(D/4, s) >= Bn and s <= min(A/2, D/4)
+                J = 1 + W/cap
+                assert (D/W)**2*J <= (17*R if D <= R else 17*D/W)
+                # Determine the longest valid suffix by looking at all cuts.
+                pieces, end = [], len(seed)
+                while end:
+                    left = min(i for i in range(end) if sum(w[i+1:end]) <= cap)
+                    pieces.append(range(left, end))
+                    end = left
+                split += len(pieces) > 1
+                assert len(pieces) <= J
+                chosen = [[i for i in group if d[i] >= D] for group in pieces]
+                K = sum(map(len, chosen))
+                lower = sum(P*j/(2*(1+P*j))
+                            for group in chosen for j in range(1, len(group)+1))
+                assert lower >= P*K*K/(4*(J + P*K))
+                # Cache every trajectory. Pair via a sign involution on the
+                # entire noise string, including later nonzero noises.
+                trajectories = {}
+                for coins in product((-1, 0, 1), repeat=len(seed)):
+                    x = F(0)
+                    path = []
+                    for key, c in zip(seed, coins):
+                        x = position(x, key, c*A, s)
+                        path.append(x)
+                    trajectories[coins] = path
+                failures = total = F(0)
+                for coins, path in trajectories.items():
+                    hits = sum(c != 0 for c in coins)
+                    pr = (P/2)**hits * (1-P)**(len(seed)-hits)
+                    total += pr
+                    for group in chosen:
+                        first = next((i for i in group if coins[i]), None)
+                        for j in group:
+                            failures += pr * (huber(path[j], s) > Bn)
+                            if first is None or j < first:
+                                continue
+                            twin = coins[:first] + (-coins[first],) + coins[first+1:]
+                            other = trajectories[twin][j]
+                            assert abs(other - path[j]) >= 3*D/4
+                            assert max(huber(other, s), huber(path[j], s)) > Bn
+                            pairs += 1
+                    paths += 1
+                assert total == 1 and failures >= lower
+    assert split and pairs and large
+    print("Preassigned responses: paths", paths, "paired endpoints", pairs)
+
+
+def unknown_confidence():
+    """Exact exponent choices for the two lower bounds without delta."""
+    cases = 0
+    for q in map(F, (2, "21/10", 3, "11/2", 8, 101)):
+        beta = 2/(2*q+1)
+        for t in (F(1, 100), F(1, 2), F(99, 100), F(1)):
+            r = beta + t*(1/q-beta)
+            a = 1-q*r
+            f = r-2*a
+            fixed = f/(r-a)
+            line = f/(1-q*a)
+            uniform = f/(1-(q+1)*a)
+            assert f/q < line <= uniform <= 1/q and uniform == fixed/q
+            assert fixed*(f+a) == f and 0 < fixed <= 1
+            c = F(99, 100)*fixed
+            # Simultaneous strict inequalities in the static lower bound.
+            h = min(f/100, (f-c*(r-a))/(20*(q+1)))
+            u, v, z = r-h/q, a+2*h, r-a+h
+            assert 0 < 1-q*u < v <= u/2 and u < r
+            assert 1-q*u+u-2*v < z and 2*v < r-z*c
+            for c in (F(0), F(99, 100)*line, F(99, 100)*uniform):
+                assert c < r
+                theta = c/(2-q*c)
+                assert 0 <= theta < 1
+                # Solve the strict scale inequalities backward, one
+                # dimension at a time. Compare with the closed form.
+                bound = F(0)
+                for d in range(1, 65):
+                    bound = (r-c+c*bound)/(2-q*c)
+                    S0 = (1-theta**d)/(1-theta)
+                    assert bound == (r-c)*S0/(2-q*c)
+                    if d == 1:
+                        assert (bound > a) == (c < line)
+                    if bound > a:
+                        break
+                assert bound > a
+                v0 = a + min(bound-a, r-a, 1/(q+1)-a)/3
+                u = (r+max(v0, (1-v0)/q))/2
+                assert 1-q*u < v0 < u < r
+                slack = r-c-(2-q*c)*v0/S0
+                assert slack > 0
+                v = [v0*(1-theta**(d-i))/(1-theta**d) for i in range(d+1)]
+                assert v[-1] == 0
+                for cur, nxt in zip(v, v[1:]):
+                    z = 1-q*cur-nxt + slack/(1+c)
+                    assert cur > 0 and cur >= nxt
+                    assert 0 < 1-q*cur-nxt < z
+                    assert r-2*cur-c*z == slack/(1+c) > 0
+                cases += 1
+    print("Unknown-confidence exponent choices", cases)
+
+
+def global_clipping():
+    """Test the unlocalized decomposition using asymmetric finite laws."""
+    cases = 0
+    for b in (F(1), F(1, 8), F(1, 64)):
+        radius = 4/b
+        for mu in (0, -1, radius/2, radius, 3*radius, -10*radius):
+            for tail in (1, 4, 64, 4096):
+                prob = F(1, 1+tail**2)
+                law = [(prob, F(tail)), (1-prob, -F(1, tail))]
+                assert sum(w*x for w, x in law) == 0
+                assert sum(w*x*x for w, x in law) == 1
+                def shrink(g):
+                    return min(F(1), radius/abs(g)) if g else F(1)
+                A = sum(w*shrink(mu+x) for w, x in law)
+                errors = [(w, clip(mu+x, radius)-A*mu) for w, x in law]
+                assert abs(sum(w*y for w, y in errors)) <= b
+                assert sum(w*y*y for w, y in errors) <= 10
+                assert max(abs(y) for _, y in errors) <= 3*radius
+                cases += 1
+    print("Global clipping examples at finite variance", cases)
+
+
+def limited_steps():
+    """Local excess-distance bounds and exact linear-taper sums."""
+    planar = crossing = tapered = 0
+    for s in (F(1, 16), F(1, 4)):
+        for w, old_w in [(F(1), F(1)), (F(1), F(7, 5)), (F(2), F(5, 2))]:
+            def excess(y, weight):
+                return min(F(1), max(F(0), abs(y)-2*s*weight))
+
+            def entered(y, weight):
+                return min(F(1), max(F(0), y/(s*weight)-2))
+
+            for j in range(-40, 41):
+                y = j*s/4
+                bad = huber(y, s) > s*s*old_w
+                assert excess(y, old_w) == 0 or bad
+                for jump in map(F, (-3, -1, '-1/2', 0, '1/8', 1, 4)):
+                    length = min(F(1, 2), abs(jump))
+                    assert length <= (excess(y+jump, w) - excess(y, old_w)
+                                      + 5*s*w + 2*bad)
+                    planar += 1
+                for A in map(F, (0, '1/16', '1/2', 1, 2, 8, 32)):
+                    new = y - A*clip(y, s)*F(8, 7)
+                    assert excess(y, old_w)-excess(new, w) <= 2*s*A*bad
+                    new = y - A*max(F(0), clip(y, s))
+                    assert entered(y, old_w)-entered(new, w) <= A*bad
+                    if y >= 4*s*w-s:
+                        assert entered(y, w) == 1
+                    crossing += 1
+    for q in (2, 3, 5):
+        for b in (F(1, 4), F(1, 16)):
+            for h in (F(1), F(1, 2)):
+                eps = F(1, 19)
+                length = math.ceil(b**(-q)/eps)
+                a, radius = eps*h*b**(q-1), 4*b**(1-q)
+                assert h/b <= length*a <= 2*h/b
+                for k in (1, 2, length//3, length, 2*length-1, 2*length):
+                    U = 1 + a*k*(k+1)/(4*length)
+                    eta = a*k/(2*length)
+                    assert U >= a*k**2/(4*length)
+                    assert (eta*radius)**2/U <= a*radius**2/length <= 16*eps**2*h*b
+                    if k == 2*length:
+                        assert h/b <= U-1 <= 4*h/b
+                    tapered += 1
+    for q in map(F, (2, '5/2', 6, 101)):
+        beta = 2/(2*q+1)
+        for t in (F(1, 1000), F(1, 2), F(1)):
+            r = beta+t*(1/q-beta)
+            a0 = 1-q*r
+            f = r-2*a0
+            for exponent in (r, r-a0):
+                c = f/exponent
+                assert 0 < c <= 1
+                if t == 1:
+                    assert c == 1
+                test = c*F(999, 1000)
+                gap = (f-test*exponent)/16
+                v, u, z = a0+2*gap, r-gap/q, exponent+gap
+                assert 0 < 1-q*u < v < min(z, u)
+                assert 2*v < r-test*z and r-v-z < 0
+                assert z > (r if exponent == r else r-a0)
+            assert (1-f/r)*r == 2*a0
+    print("Capped-step checks: transverse, translated and tapered", planar, crossing, tapered)
 
 
 def budgets():
-    count = 0
-    for q in [F(2), F(5, 2), F(3), F(7), F(101)]:
-        for d in [1, 2, 3, 8, 22, 500]:
-            for fract in (F(1), F(1, 2)):
-                r = min(1 / q, 2 / (q + d)) * fract
-                c = q * r * r
-                z = r / (r + c)
-                assert q * (r - c * z) == 1 - z
-                assert q * r <= 1 and q + d <= 2 / r
-                for w in [0, 1, 9, 64]:  # omega=2^-w, all costs in log2
-                    for j in range(1, 19):
-                        L = r * q * w + 2 * j / r
-                        assert -r * L + c * w == -2 * j
-                        assert r * q * w + j * (q + d) <= L
-                        for i in range(1, j):
-                            old = r * q * w + 2 * i / r
-                            if L - w >= old:
-                                assert i * (d - q) + 2 * q * j <= L - w
-                            else:
-                                assert 2 * i + r * w > 2 * j
-                            count += 1
-    assert F(180, 1024) < F(18, 100)
-    assert math.exp(-8) + 0.181 < 0.25
+    """Blockwise probability and comparison constants."""
     for log_n in [0, 1, 17, 250, 20000]:
         for log_delta in (0, 1, 30, 1000):
             ell = 100 * math.log(10) + 100 * log_n + 10 * log_delta
-            leps = -10 * math.log(10) - 4 * math.log(ell)
-            # Log of the union cost, bounding J by 3n and 2L0+2 by 6n/epsilon.
+            leps = -10 * math.log(10) - math.log(ell)
             logcost = math.log(30000) + log_n + 4 * (math.log(6) + log_n - leps) - ell
             assert logcost <= -log_delta - math.log(100) - 2 * log_n
             eps = math.exp(leps)
-            assert 2000 * eps * ell + (400 + ell) * math.sqrt(eps) < 0.05
-            assert 768 * eps * (1 + math.log(4) + log_n - leps) < 0.5
-    print("Nonconvex refresh and precomputation inequalities", count)
-    print("Stage contraction, slot tail and test budgets passed")
+            assert 6 * eps <= 1 / (100 * ell)
+            assert 42000 * eps * ell + 0.01 < 0.05
+            assert 48 * eps * (1 + math.log(4) + log_n - leps) < 0.5
+            assert 8 * (20 / ell + 48) <= 400
+            assert 16 * eps * eps * ell <= 1 and 256 * eps < 1
+            assert 16 * eps * ell * math.sqrt(2) < 1
+    assert 12 * F(4, 3) == 16 and F(16, 48) + F(1, 6) == F(1, 2)
+    print("Slot probabilities and window constants passed")
 
 
 def heavy_tail_schedule():
@@ -376,8 +581,8 @@ def heavy_tail_schedule():
         for ln in (0.0, 10.0, 100.0, 1000.0, 1e5, 1e7):
             for ld in (-0.01, -2.0, -19.0, -700.0, -1e4):
                 ell = 100 * math.log(10) + 100 * ln - 10 * ld
-                le = -10 * math.log(10) - 4 * math.log(ell)
                 for m in (1, q, q + 1):
+                    le = -10 * math.log(10) - (1 if m == q+1 else 2) * math.log(ell)
                     lb = min(-2 * ln / (2 * q + 1), -ln / q - ld / (q * m))
                     lh = max(-ln / (2 * q + 1), ld / m)
                     la = le + lh + (q - 1) * lb
@@ -403,49 +608,6 @@ def heavy_tail_schedule():
     print("Log-scale heavy-tail block checks", checked)
 
 
-def other_algorithms():
-    # Median barrier. For Bernoulli spike groups, enumerate numbers of
-    # nonempty groups and bound the chance of a nonzero median by pairs.
-    for P in (F(1, 64), F(1, 101)):
-        for group in [1, 2, 5, 11]:
-            hit = 1 - pow(1 - P, group)
-            for k in [3, 5, 9, 15]:
-                tail = sum(
-                    math.comb(k, j) * pow(hit, j) * pow(1 - hit, k - j)
-                    for j in range(k // 2 + 1, k + 1)
-                )
-                assert tail <= math.comb(k * group, 2) * pow(P, 2)
-    # Check the heavy-ball elimination against the actual two states.
-    x = prev = z = F(0)
-    for t in range(1, 101):
-        c = clip(F((t * 7) % 13 - 6, 5), F(1))
-        eta = F(1, t)
-        assert z == t * x - (t - 1) * prev
-        z -= eta * c
-        nxt = (t * x + z) / (t + 1)
-        assert nxt == x + F(t - 1, t + 1) * (x - prev) - eta * c / (t + 1)
-        prev, x = x, nxt
-    # Strong contraction with eta, z and conservative scalar bounds.
-    for q in (2, 3, 5, 40):
-        for mu in (F(1), F(1, 25)):
-            for j in (0, 2, 10, 80):
-                R = F(1, pow(2, j))
-                z = mu * R / 1024
-                u = 10 + j
-                eta = pow(z, q) / (pow(10, 10) * u)
-                KW = 16 * pow(eta, 2) * pow(z, 2 - 2 * q)
-                KY = 32 * R * eta * pow(z, 1 - q)
-                total = (
-                    640 * eta * pow(z, 2 - q) / mu
-                    + KW * u
-                    + 20 * R * z / mu
-                    + 5120 * pow(R, 2) * eta * pow(z, 2 - q) / (mu * KY)
-                    + KY * u
-                )
-                assert total < F(181, 1000) * pow(R, 2)
-    print("Median obstruction, momentum recurrence and strong contraction passed")
-
-
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so that checks are enabled")
@@ -453,11 +615,13 @@ if __name__ == "__main__":
     dimension_witnesses()
     packing_coupling()
     far_tree()
-    static_pieces()
+    preset_checks()
+    unknown_confidence()
+    global_clipping()
+    limited_steps()
     record_tree()
     potentials()
     line_slots()
     budgets()
     heavy_tail_schedule()
-    other_algorithms()
     print("PASS - finite checks only, not a formal proof")

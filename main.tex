@@ -23,7 +23,7 @@
 \clubpenalty=10000
 \title{Sharp Fixed-Time Confidence Exponents for\\
 Clipped SGD under Heavy-Tailed Noise}
-\author{Qian Peng\thanks{Corresponding author. E-mail: \texttt{qianpeng@student.unimelb.edu.au}.}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}
 \and Peiwei Wu}
 \date{December 28, 2026}
 
@@ -31,34 +31,88 @@ Clipped SGD under Heavy-Tailed Noise}
 \maketitle
 
 \begin{abstract}
-How much confidence must a stochastic gradient method sacrifice to attain a given last-iterate rate when the horizon is unknown?
-We study smooth convex objectives and unbiased gradients with a bounded conditional central norm moment of order $1<p\le2$.
-Each update is a nonnegative scalar multiple of the negative current observation.
-For $q=p/(p-1)$ and $0\le r\le1/q$, the smallest power of $1/\delta$ compatible with a fixed-time error of order $T^{-r}$, up to logarithms, is $[(2q+1)r-2]_+/q$ uniformly over finite dimensions.
-On the line the denominator improves to $q+1$.
-The upper bounds use adaptive clipping after large movements and, on the line, a randomized search over intervals.
-The lower bound combines transverse displacements with first crossings of translated targets.
-For each prescribed dimension of at least two, the bounds leave a gap when $r>2/(2q+1)$.
+At the last-iterate rate $T^{-1/2}$ under finite variance, the optimal
+power of $1/\delta$ is $1/2$ for clipping schedules chosen before the run,
+$1/4$ for adaptive scalar updates uniformly over dimensions, and $1/6$
+for adaptive scalar updates on the line, up to logarithms.
+We study smooth convex objectives with one unbiased observation per step.
+These rules know $\delta$ but not the horizon. The guarantee holds
+separately at each deterministic time, and a scalar step may depend on
+the current observation.
+For a bounded conditional central norm moment of order $1<p\le2$, put
+$q=p/(p-1)$. At rate $T^{-r}$, $0\le r\le1/q$, the three powers are
+$F$, $F/q$ and $F/(q+1)$, where $F=[(2q+1)r-2]_+$.
+Agrawal established the dimension-uniform value $F/q$.
+The first lower bound allows random schedules and uses only i.i.d. additive
+noise on the line. A randomized interval search matches the one-dimensional
+first-crossing bound. For $2/(2q+1)<r\le1/q$, a gap remains in each
+fixed dimension $d\ge2$ with $\delta$ supplied. In this range, withholding
+$\delta$ raises the preassigned power to $F/((q+1)r-1)$ and rules out
+$F/q$ even for adaptive updates on the line. If the scalar coefficients
+for $0<\norm{g_t}\le1$ have deterministic upper bounds summing to
+$O(T^r)$ up to logarithms, the optimal adaptive power without $\delta$
+is $F/r$ on the line and $F/((q+1)r-1)$ for $d\ge2$.
 \end{abstract}
 
 \section{The price of an unknown horizon}
 
-Suppose that a gradient method is asked for its current iterate after $T$ samples.
-It can use the desired failure probability $\delta$ from the start, but it never learns when the request will come.
-A guarantee at each deterministic $T$ allows different runs to fail at different times.
-This distinction matters under heavy-tailed noise. A large step can spoil the current iterate even when it is possible to recover a few steps later.
+A gradient method is asked for the point it will query next. It knows
+the desired failure probability $\delta$, but it never learns when the
+request will come. A large update may spoil that point for several rounds.
+At a fixed time, the cost of such an update depends on how often it occurs,
+how long recovery takes, and whether the update can cross a minimizer.
+We study how much it helps to choose the subsequent steps in response to
+the observations.
 
-Peng, Tang and Jia~\cite{ptj} showed that, for updates along the current gradient observation, the best time exponent under a simultaneous guarantee is $\beta=2/(2q+1)$, where $q=p/(p-1)$.
-For a fixed-time guarantee they obtained, in their equation~(13), the bounds
+\paragraph{Three benchmarks.}
+With a known horizon, a linearly decaying step size gives the statistical
+rate $T^{-1/q}$ with logarithmic confidence dependence
+\cite[Theorem~1]{jiang}. Here $q=p/(p-1)$ for a noise moment of order $p$.
+Without the horizon, Chezhegov et al.~\cite[Corollary~1]{chez}
+obtained the exponent $2/(3q)$.
+Peng, Tang and Jia~\cite[Theorems 2 and 4]{ptj} proved that the best
+time exponent for a simultaneous guarantee is $\beta=2/(2q+1)$
+when updates follow the current observation. Their Theorems 5 and 6
+give different bounds for the power of $1/\delta$ at a deterministic
+time, allowing a different exceptional event at each time. In their
+equation~(13) these bounds are
 \[
  r-\beta\ \le\ c^\star(r,p)\ \le\ (2q+1)r-2,
- \qquad \beta<r\le 1/q,
+ \qquad \beta<r\le 1/q .
 \]
-on the power of $1/\delta$.
-We determine this power for the class of all finite-dimensional instances.
-The answer changes if one restricts the class to the real line.
+Agrawal~\cite[Theorems 2--4]{ag} obtained
+$c^\star=(2+1/q)(r-\beta)$ uniformly over dimensions. His algorithm
+counts recovery rounds after large steps. His lower bound charges
+transverse displacements to entries into and exits from states of high loss.
+Section~6 of that paper asks what happens in low dimension and whether
+a schedule fixed in advance can attain the same exponent.
 
-For example, with finite variance and a target rate $T^{-1/2}$, the optimal confidence factor is $\delta^{-1/4}$ uniformly over dimensions and $\delta^{-1/6}$ on the line, up to logarithms. In both cases the rule must return the point it will query next.
+\paragraph{What changes with the available information.}
+We determine the exponent on the line and for schedules chosen before
+the run, including randomly chosen schedules. At $p=2$ and $r=1/2$,
+randomizing a schedule in advance still costs $\delta^{-1/2}$.
+Choosing both parameters from past observations reduces this to
+$\delta^{-1/4}$ uniformly over dimensions. On the line a rule that
+can also shorten a step after the draw achieves $\delta^{-1/6}$.
+The improvement on the line comes from restricting the times at which
+a given minimizer can be crossed. We also give a dimension-dependent
+lower bound. Our common analysis reduces the logarithmic factor
+in the dimension-uniform bound from the fourth power in
+\cite[Theorem~3]{ag} to the second power.
+If $\delta$ is withheld, the cost of preassigning the schedule at
+$p=2$, $r=1/2$ rises to $\delta^{-1}$. Even an adaptive scalar rule
+then needs at least the power $1/2$, answering the question about
+confidence input in~\cite[Section~6]{ag}.
+
+What kind of adaptation could improve on a preassigned schedule
+without $\delta$? In dimension at least two, it cannot suffice to
+keep the usual step size bound of order $t^{r-1}$ on small observations
+and adapt the response to outliers arbitrarily. In this class the
+optimal exponent stays at $F/((q+1)r-1)$ for $\beta<r\le1/q$.
+On the line, tapering the step size inside each search interval
+attains $F/r$. This is strictly smaller for $\beta<r<1/q$.
+At $r=1/q$ both powers equal one. Theorem~\ref{limited} only requires
+a bound on the sum of deterministic step size limits.
 
 \subsection{Oracle, updates and risk}
 
@@ -69,14 +123,23 @@ The point $x_t$ is predictable. Its single observation satisfies
  \E_{t-1}g_t=\nabla f(x_t),\qquad
  \E_{t-1}\norm{g_t-\nabla f(x_t)}^p\le1,\qquad 1<p\le2 .
 \end{equation}
-The law may depend on the history. Our lower bounds use query-dependent laws. Their conclusions need not extend to additive noise with smooth sample losses.
+The conditional law may depend on the history. The lower bounds for
+adaptive rules use query-dependent noise. The lower bound for schedules
+chosen in advance uses i.i.d. additive noise independent of the history
+before each draw.
 
 A \emph{scalar rule} knows $p$, the scale bounds and $0<\delta<1$. It has no horizon input and accesses the objective only through the oracle. It uses
 \[
  x_{t+1}=x_t-c_tg_t,\qquad 0\le c_t<\infty ,
 \]
 where $c_t$ is measurable in the history and the current observation. The output after draw $t$ is exactly $x_{t+1}$. A zero observation forces zero displacement.
-Write $\clip(g,\lambda)$ for projection onto the Euclidean ball of radius $\lambda$ about zero. Clipped SGD is a scalar rule. Conversely, by rescaling the step after observing $g_t$, any scalar rule can use any positive clipping radius.
+Write $\clip(g,\lambda)$ for projection onto the Euclidean ball of radius $\lambda$ about zero. Clipped SGD is a scalar rule. Conversely, any scalar rule can use a positive clipping radius by rescaling the step after seeing $g_t$.
+If the step size and radius are chosen before the draw, we call them
+predictable. A \emph{preassigned} schedule chooses the entire sequence
+before the run, possibly at random. In that case the update is exactly
+$x_{t+1}=x_t-\eta_t\clip(g_t,\lambda_t)$, with no subsequent adjustment.
+All three models charge one oracle call per round, including rounds
+with zero displacement. We count queries and allow exact real arithmetic.
 
 For a given $r\ge0$, call $c\ge0$ admissible if a family of such rules, indexed by confidence, satisfies
 \begin{equation}\label{risk}
@@ -84,9 +147,12 @@ For a given $r\ge0$, call $c\ge0$ admissible if a family of such rules, indexed 
  \le\delta
 \end{equation}
 for every instance, every $\delta$ and every deterministic integer $T\ge1$.
-The same rule at a given $\delta$ must work at every $T$. We make no assertion at data-dependent stopping times.
+The same rule at a given $\delta$ must work at every $T$. When the rule is given no confidence input, the update maps and the seed
+law must also be the same for every $\delta$. They may depend on $p,r$
+and the dimension. In either model we evaluate risk separately for
+each $(T,\delta)$. We make no assertion at data-dependent stopping times.
 The finite constants $C,\nu\ge0$ may depend on $p,r$.
-Let $c^\star(r,p)$ denote the infimum over admissible powers with constants uniform over all finite dimensions. Write $c_d^\star(r,p)$ for the infimum in a prescribed dimension, allowing dependence on $d$. The empty infimum is $+\infty$.
+With $\delta$ supplied, let $c^\star(r,p)$ denote the infimum over admissible powers with constants uniform over all finite dimensions. Write $c_d^\star(r,p)$ for the infimum in a prescribed dimension, allowing dependence on $d$. The empty infimum is $+\infty$.
 
 \subsection{Sharp exponents}
 
@@ -102,23 +168,29 @@ For $1<p\le2$ and $0\le r\le\alpha$,
 \begin{equation}\label{answers}
  c^\star(r,p)=\frac Fq,\qquad c_1^\star(r,p)=\frac F{q+1}.
 \end{equation}
-Both powers are attained. The dimension-uniform rule chooses its step size and clipping radius before each draw. For each prescribed $d\ge2$,
+Both powers are attained by rules independent of $r$.
+One can take $\nu=2$ in the uniform bound and $\nu=2+1/q$ on the line.
+The uniform rule uses predictable step sizes and radii. For each prescribed $d\ge2$,
 \begin{equation}\label{gap}
  \frac{F}{q+(q-1)/(q^d-1)}\ \le\ c_d^\star(r,p)\ \le\ \frac Fq .
 \end{equation}
 For $r>\alpha$ no finite power is admissible, even on the line.
+The lower bounds continue to hold for gradients of i.i.d. convex
+differentiable sample functions, without a common sample smoothness bound.
 \end{theorem}
 
 \begin{samepage}
 At the statistical rate $r=\alpha$, the uniform confidence power is $1/q^2=((p-1)/p)^2$.
-The intervals below give bounds for the two-dimensional problem.
+With $\delta$ supplied, the preassigned power is $F$ in every dimension
+(Theorem~\ref{preset}). The last column below gives bounds for the adaptive
+two-dimensional problem.
 \begin{center}\small
-\begin{tabular}{@{}ccccc@{}}
+\begin{tabular}{@{}cccccc@{}}
 \toprule
-$p$ & $r$ & All dimensions & $d=1$ & $d=2$\\
+$p$ & $r$ & Preassigned & Uniform & $d=1$ & $d=2$\\
 \midrule
-$2$ & $1/2$ & $1/4$ & $1/6$ & $[3/14,\,1/4]$\\
-$3/2$ & $1/3$ & $1/9$ & $1/12$ & $[4/39,\,1/9]$\\
+$2$ & $1/2$ & $1/2$ & $1/4$ & $1/6$ & $[3/14,\,1/4]$\\
+$3/2$ & $1/3$ & $1/3$ & $1/9$ & $1/12$ & $[4/39,\,1/9]$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -129,11 +201,34 @@ Apply the normalized rule to $f(x_1+Ry)/(RQ)$ with observations $g/Q$.
 This gives smoothness at most one, noise moment at most one and a factor $RQ$ in the loss bound.
 The lower bounds concern the normalized class with positive noise allowance.
 
-\paragraph{Proof strategy.}
-Section~\ref{lower} bounds progress under marginal failure constraints using transverse displacements and first crossings of translated targets.
-Section~\ref{blocks} changes both clipping and step size after large movements. At a specified time the probability of a large recovery record is of order $h^q$ up to logarithms, where $h$ is the movement scale.
-Section~\ref{potential} converts this into a last-iterate bound despite random future step sizes.
-On the line, Section~\ref{line} makes the probability of occupying a slot that can cross the minimizer $O(h)$, explaining the denominator $q+1$.
+\paragraph{How the proofs fit together.}
+The uniform exponent in \eqref{answers} agrees with
+Agrawal's~\cite{ag}. We give a self-contained proof since the same
+construction yields the bounds for each dimension.
+Section~\ref{lower} uses the transverse coordinates of the type
+introduced in~\cite[Section~4]{ag} for all but the last scale.
+For the last scale we adapt the first-crossing argument of
+Peng, Tang and Jia~\cite[Proposition~17]{ptj}, charging the time spent
+beyond translated targets. This saves a coordinate and works even when
+there is no transverse direction.
+
+For the upper bounds, let $b$ be the target gap on a block of length
+$n$, and put $h=1/(nb^q)$. A slope of order $b$ can be hidden in
+observations of frequency $b^q$. To cover unit distance a rule then needs
+to move by order $h$ on some such draws. When $h^2>b$, a single move
+may incur too much loss. Section~\ref{blocks} keeps a record of squared
+movements, measured in units of $b$. A preassigned schedule drains
+this record at a fixed rate. The adaptive rule increases the rate
+when the record is large. At a specified endpoint the two failure
+bounds scale as $h$ and $h^q$, respectively, up to logarithms.
+Section~\ref{potential} converts the record bounds into loss estimates.
+On the line, Section~\ref{line} confines possible crossings to a random
+set of slots with probability $O(h)$ at any specified time. This further
+factor gives $h^{q+1}$. Section~\ref{static} explains why randomizing
+an entire schedule in advance cannot reproduce the effect of recovery.
+Section~\ref{blind} tests the same trajectory at several confidence
+levels to obtain a stronger lower bound when $\delta$ is unknown.
+It also quantifies how a bound on the recovery speed affects the result.
 
 \section{A lower bound in a prescribed dimension}\label{lower}
 
@@ -143,7 +238,11 @@ Fix $d=k+1$ with $k\ge0$ and define
  \gamma_j=\frac{1-q^{j-d}}{2(1-q^{-d})}\quad (0\le j\le d).
 \]
 Thus $\gamma_0=1/2$, $\gamma_d=0$ and $q\gamma_j-\gamma_{j+1}=A_d$ for $j<d$.
-Only marginal bounds are needed.
+A typical step has to be charged to one of $d$ scales. A small step
+can be paid for by the frequency of progress draws. Each larger step
+either moves a transverse coordinate too far or crosses a set of
+translated targets. The recurrence above gives the same power of $b$
+for each of these latter charges.
 
 \begin{lemma}[Progress bound]\label{progress}
 Let $N\ge1$, $w_t=(N/t)^{1/2}$ and let $b>0$ be sufficiently small depending on $p,d$. Suppose a scalar rule satisfies $\Pr\{G(x_{t+1})>bw_t\}\le\delta$ for every admissible instance in $\R^d$ and each $1\le t\le N$. Then
@@ -178,6 +277,11 @@ Take $P=K m_0^q$, $Q_j=K s_j^q$, where $K$ depends only on $p,d$. At each round 
 \item The remaining mass returns zero.
 \end{itemize}
 The mean is the gradient. Since $q(p-1)=p$, the raw $p$th moment is at most $(d^{p/2}+d+1)K^{1-p}$ at every query. Jensen's inequality and the triangle inequality bound the central moment by $2^p$ times this quantity. Choose $K$ large enough for \eqref{oracle}, then $b$ small enough that the probabilities fit. All instances can share the seed, types and signs.
+In fact the observations are gradients of i.i.d. convex differentiable
+sample functions. For the progress type, integrate the nondecreasing
+function $l_-/P$ and add a linear transverse term. Each remaining type
+integrates a nondecreasing derivative in at most one coordinate.
+The sample smoothness constants need not be uniform in $b$.
 
 \smallskip\noindent\emph{Entries and exits.}
 In the far process let $M_0=0$, $M_t=\min(1/2,\max(M_{t-1},X_{t+1}))$ and $L_t=M_t-M_{t-1}$.
@@ -220,7 +324,9 @@ The event of being to the right with horizontal loss above $bw_t$ was false just
  \E\sum_{t=1}^N(L_t-v_{k,t})_+
  \le \tfrac12\delta(1+NQ_k).
 \]
-Tonelli's theorem applies to the nonnegative indicators on the common seed and draw space. This integrates a bound for each fixed instance and also works for $k=0$.
+The integrand can be taken to be the indicator of the displayed
+interval on the far path. It is jointly measurable in the path and $u$,
+so Tonelli's theorem applies. This integrates a bound for each fixed instance and also works for $k=0$.
 
 Far success at $N$ forces $X_{N+1}>1/2$, since $m_0/2-m_0^2/2>b$.
 Hence $\E M_N\ge(1-\delta)/2$. Sum \eqref{layers} and use
@@ -250,19 +356,30 @@ Given any $c<F/q$, first choose a finite $d$ such that
 $q^d>1+(q-1)c/(F-qc)$ and then let $N$ grow in that dimension.
 Even dimension-dependent prefactors and logarithmic powers cannot rescue such a common $c$. For $r\le\beta$, the lower bound zero holds by definition.
 
-For completeness, let $s=\kappa T^{-1/q}$ and consider $H_s(X-1)$ and $H_s(X+1)$. Return the derivative divided by $K s^q$ with probability $K s^q$ and zero otherwise. The moment check is the same as above.
-For $\kappa$ small the probability of no active draw is at least $7/8$.
-On this event a scalar rule stays at zero with gap at least $s/2$.
-Taking fixed confidence rules out $r>\alpha$ in every dimension.
+For completeness, take $a=1/(8T)$, $s=a^{1/q}/2$ and
+$f(x)=H_s(x-1)$ on the line. Use the sample loss $f/a$ with probability
+$a$ and zero otherwise, using fresh coins. The gradient is unbiased
+and the central moment at every query is at most
+$s^p(a^{1-p}+1)\le2^{1-p}$. With probability at least $1-Ta=7/8$
+all replies are zero. A scalar rule then stays at zero with gap at least $s/2$.
+Taking $\delta=1/2$ excludes $r>1/q$. The same construction on one
+coordinate works in every dimension.
 
 \section{Adaptive clipping and recovery}\label{blocks}
 
-We describe a block of updates used in both upper bounds.
-For a dyadic index $n=1,2,4,\ldots$ set $m=q$ for the uniform rule and $m=q+1$ for the line search. Suppress the subscript $n$ in
+The two clipping scales below correspond to the ordinary and recovery
+scales in Agrawal~\cite[Algorithm~1]{ag}. We work in dyadic blocks and
+let a real-valued record set the recovery step itself. It also tells the
+line search when to leave an interval.
+
+For a dyadic index $n=1,2,4,\ldots$, set $m=1$ for the preassigned
+schedule, $m=q$ for the adaptive uniform rule, and $m=q+1$ for the
+line search. Put $k=2$ in the first two cases and $k=1$ on the line.
+Suppress the subscript $n$ in
 \begin{equation}\label{params}
 \begin{aligned}
  \ell&=\log(10^{100}n^{100}/\delta^{10}),&
- \epsilon&=10^{-10}\ell^{-4},\\
+ \epsilon&=10^{-10}\ell^{-k},\\
  b&=\min\{n^{-\beta},n^{-1/q}\delta^{-1/(qm)}\},&
  h&=\frac1{nb^q}=\max\{n^{-1/(2q+1)},\delta^{1/m}\}.
 \end{aligned}
@@ -275,26 +392,30 @@ We use $u\lesssim v$ for $u\le C v$ with an absolute constant.
 
 Define a base step size $a$ and a recovery ceiling $D$ by
 \[
- a=\epsilon h b^{q-1},\qquad D=\epsilon b^{q-1}h^{2-q}.
+ a=\epsilon h b^{q-1},\qquad
+ D=\begin{cases}a&m=1,\\
+ \epsilon b^{q-1}h^{2-q}&m>1.
+ \end{cases}
 \]
 Start each block with record $V=0$. At step $i$, before the draw, choose
 \[
  (\eta_i,z_i)=
  \begin{cases}
-   (\min(V_i,D),\,b/h) & \text{in a late block with }V_i\ge a
+   (\min(V_i,D),\,b/h) & \text{if }m>1,\ h^2>b,\ V_i\ge a
                            \quad\text{(recovery)},\\
    (a,b) & \text{otherwise (base)} .
  \end{cases}
 \]
 Set $\lambda_i=4z_i^{1-q}$, $C_i=\clip(g_i,\lambda_i)$ and propose $x_i-\eta_i C_i$.
-The uniform algorithm accepts this proposal. On the line we may project it onto a fixed interval containing $x_i$. In either case use the cost of the full proposal,
+Both unprojected rules accept this proposal. The line search may project it onto a fixed interval containing $x_i$. In either case use the cost of the full proposal,
 \begin{equation}\label{record}
  W_i=\eta_i^2\norm{C_i}^2,\qquad A_i=W_i/b,\qquad
  V_{i+1}=[V_i+A_i-\eta_i]_+ .
 \end{equation}
-Early blocks can discard the record. In recovery, the smaller clipping radius permits a larger step size while keeping the same movement bound. Indeed
+Early blocks can discard the record. With $m=1$ the record is only
+used in the analysis, and every step is a base step. In recovery, the smaller clipping radius permits a larger step size while keeping the same movement bound. Indeed
 \[
- \frac Da=h^{1-q},\qquad D=\epsilon b(b/h)^{q-2}\le\epsilon b,
+ \frac Da\le h^{1-q},\qquad D\le\epsilon b(b/h)^{q-2}\le\epsilon b,
  \qquad a\le\eta_i\le D,\qquad \eta_i\lambda_i\le4\epsilon h .
 \]
 For any interval write $S=\sum\eta_i$ and $H=\sum_{i\in\rec}\eta_i$, summing only recovery steps in $H$. Since $V_i\ge\eta_i$ during recovery, \eqref{record} gives
@@ -322,22 +443,26 @@ In each case use $1+x\le\ee^x$, iterate the conditional bounds on the product an
 Let $e_i=C_i-\nabla f(x_i)$. Whenever $\norm{\nabla f(x_i)}\le2$, clipping with predictable $0<z_i\le1$ gives
 \begin{equation}\label{clip}
  \norm{\E_{i-1}e_i}\le z_i,\qquad
- \max\{\E_{i-1}\norm{C_i}^2,\E_{i-1}\norm{e_i}^2\}\le64 z_i^{2-q}.
+ \max\{\E_{i-1}\norm{C_i}^2,\E_{i-1}\norm{e_i}^2\}\le12 z_i^{2-q}.
 \end{equation}
 Indeed, for noise $\xi_i=g_i-\nabla f(x_i)$ the clipping loss is bounded by
 $\norm{\xi_i}\ind_{\{\norm{\xi_i}>\lambda_i/2\}}$. Its conditional mean is at most $(\lambda_i/2)^{1-p}\le z_i$.
-The conditional raw $p$th moment is at most $2^{p-1}(1+2^p)\le10$.
-Projection gives $\norm{e_i}\le\norm{\xi_i}$. Multiply the respective moment bounds by $\lambda_i^{2-p}$ or $(2\lambda_i)^{2-p}$ and use $(q-1)(2-p)=q-2$.
-Since $a b^{2-q}=\epsilon hb$ and $D(b/h)^{2-q}=\epsilon b$, we obtain
+Conditional Minkowski gives $(\E_{i-1}\norm{g_i}^p)^{1/p}\le3$.
+Since $\norm{C_i}\le\lambda_i$, the second moment of $C_i$ is at most
+$3^p\lambda_i^{2-p}\le12z_i^{2-q}$. Projection gives
+$\norm{e_i}\le\min(\norm{\xi_i},2\lambda_i)$. Use
+$(q-1)(2-p)=q-2$ for both estimates.
+Since $a b^{2-q}=\epsilon hb$ and $D(b/h)^{2-q}\le\epsilon b$,
+we obtain
 \begin{equation}\label{cost}
  \max\{\E_{i-1}W_i,\eta_i^2\E_{i-1}\norm{e_i}^2\}
- \le64\epsilon b\eta_i
+ \le12\epsilon b\eta_i
  \begin{cases}h&\text{on base steps},\\1&\text{in recovery}.\end{cases}
 \end{equation}
 
 \subsection{Staying near a minimizer}
 
-Run the uniform rule on $[n,2n)$ for successive dyadic $n$, carrying over the iterate and resetting only the record. Multiply each tested increment by the predictable indicator that every query through $i$ lies within distance two of $x^\star$.
+Run either unprojected rule on $[n,2n)$ for successive dyadic $n$, carrying over the iterate and resetting only the record. Multiply each tested increment by the predictable indicator that every query through $i$ lies within distance two of $x^\star$.
 This retains the update that could cause the first exit.
 With $u=\ell$, the first test in \eqref{tests} applied to $W_i\le16\epsilon^2h^2$ gives, on every interval within a block up to and including that update,
 \begin{equation}\label{interval}
@@ -345,20 +470,33 @@ With $u=\ell$, the first test in \eqref{tests} applied to $W_i\le16\epsilon^2h^2
 \end{equation}
 On the line this test needs no stopping because the search stays in $[-1,1]$.
 
-For a uniform block prefix write $J_0=\sum W_i/b$. Then $H\le J_0$ and $S\le na+J_0=\epsilon/b+J_0$. Substitution gives
+For an unprojected block prefix write $J_0=\sum W_i/b$. Then $H\le J_0$ and $S\le na+J_0=\epsilon/b+J_0$. Substitution gives
 \[
  (1-256\epsilon)J_0\le(128+16\ell)\epsilon^2 h/b .
 \]
 Thus $S\le2\epsilon/b$ and $H\le J_0\le600\epsilon^2\ell h/b$.
-On all prefixes apply the second test in \eqref{tests} to the stopped variables $2\eta_i\ip{e_i}{x^\star-x_i}$ with $K=32\epsilon h$.
+For distance control we need just one maximal test per block. For
+$n=2^j$ set $u_j=\log(1000(j+1)^2/\delta)$. The second inequality of
+\eqref{tests} holds on all prefixes at once with failure probability at
+most $\ee^{-u_j}$, by stopping its nonnegative exponential supermartingale
+at the first violation. Apply it to the stopped variables $2\eta_i\ip{e_i}{x^\star-x_i}$ with $K=32\epsilon h$.
 Indeed $\eta_i\norm{e_i}\le6\epsilon h$.
 By \eqref{clip} and \eqref{cost} the sum of absolute conditional means is at most $4b(S+H/h)$ and the conditional squares sum to at most $1024\epsilon b(hS+H)$.
 In the squared-distance expansion the true gradient contributes a nonpositive term by convexity. The total increase is therefore at most
 \[
- 600\epsilon^2\ell h+36b(S+H/h)+32\epsilon h\ell\le200\epsilon\ell .
+ 600\epsilon^2\ell h+36b(S+H/h)+32\epsilon h u_j
+ \le 200\epsilon(1+u_j).
 \]
-As $\ell_{2^j}\ge j+1$, summing these increases over all blocks gives less than one. Initial squared distance is at most one, so a first exit is impossible on the event that all tests hold. Denote this event by $\reg$.
-There are at most $2n^2$ tests per block, hence $\Pr(\reg^c)\le\sum_n2n^2\ee^{-\ell_n}<\delta/100$ over dyadic $n$.
+Write $v=1+\log(1/\delta)$. Then $\ell_{2^j}\ge j+v$ and
+$1+u_j\le 8v+2\log(j+1)$. Since
+$\sum_{j\ge0}v/(j+v)^2\le2$ and
+$\sum_{j\ge0}\log(j+1)/(j+1)^2\le3$ (use $\log x\le\sqrt{x}$),
+the total increase is less than one. The initial squared distance is at
+most one, so a first exit is impossible on the event $\reg$ that all
+these tests hold. Over the dyadic blocks,
+$\Pr(\reg^c)\le\sum_{j\ge0}(2^{2j}\ee^{-\ell_{2^j}}+\ee^{-u_j})<\delta/100$.
+The use of a single prefix test for distance is what permits the
+choice $k=2$ above.
 
 \subsection{The record at a deterministic endpoint}
 
@@ -368,19 +506,20 @@ For every suffix ending at a specified update $t$ we seek
 \end{equation}
 In an early block this follows from \eqref{interval} with $H=0$ and $h^2=b$. In a late block, summing \eqref{record} shows that $V_{t+1}\le1$ suffices.
 
-For the uniform rule we analyze an auxiliary record, using the actual raw observations with the auxiliary record's own predictable rates and clipping radii. Multiply its costs by the radius indicator used above. It agrees with the actual record on $\reg$, while its conditional cost estimate holds on every history. We use $V$ for this auxiliary record in the next lemma. For projected motion on the line we can use the actual record.
+For the unprojected rules we analyze an auxiliary record, using the actual raw observations with the auxiliary record's own predictable rates and clipping radii. Multiply its costs by the radius indicator used above. It agrees with the actual record on $\reg$, while its conditional cost estimate holds on every history. We use $V$ for this auxiliary record in the next lemma. For projected motion on the line we can use the actual record.
 
 \begin{lemma}\label{fixed}
 In a late block of length at most $M_0$ starting from zero record, at any deterministic relative update $t$,
 \begin{equation}\label{tail}
- \Pr(V_{t+1}>1)\le192\epsilon(1+\log M_0)h^q .
+ \Pr(V_{t+1}>1)\le16\epsilon(1+\log M_0)h^{\min(m,q)} .
 \end{equation}
 The bound holds conditionally on the starting history and allows setting the record to zero on inactive rounds after motion ends.
 \end{lemma}
 
 \begin{proof}
-If $V_i<a$, then $\E_{i-1}V_{i+1}\le B_0=64a^2 b^{1-q}$ by \eqref{clip}. Otherwise $\eta_i\le V_i$ removes the positive part, so \eqref{cost} gives
-$\E_{i-1}V_{i+1}\le V_i-\min(D,V_i)/2$.
+If $V_i<a$, then $\E_{i-1}V_{i+1}\le B_0=12a^2 b^{1-q}$ by \eqref{clip}. Otherwise $\eta_i=\min(D,V_i)$, including the case $D=a$.
+The positive part is redundant, so \eqref{cost} gives
+$\E_{i-1}V_{i+1}\le V_i-3\min(D,V_i)/4$.
 Both inequalities persist when an inactive round resets the record to zero.
 
 For each deterministic $s\le t$ in the block define
@@ -388,14 +527,19 @@ For each deterministic $s\le t$ in the block define
  Z_i=\ind_{\{V_s<a,\ V_j\ge a\ \text{for }s<j<i\}}V_i,\qquad s<i\le t+1 .
 \]
 We have $\E Z_{s+1}\le B_0$ and
-$\E_{i-1} Z_{i+1}\le Z_i-(D/2)\min(Z_i,1)$, since $D\le1$ and a visit below $a$ kills the process at the next update.
+$\E_{i-1} Z_{i+1}\le Z_i-(3D/4)\min(Z_i,1)$, since $D\le1$ and a visit below $a$ kills the process at the next update.
 Concavity makes $\E\min(Z_i,1)$ nonincreasing. Each of these expectations dominates $\Pr(Z_{t+1}>1)$.
 Summing the drift and retaining $\E Z_{t+1}$ gives
 \[
- (1+(t-s)D/2)\Pr(Z_{t+1}>1)\le B_0 .
+ (1+3(t-s)D/4)\Pr(Z_{t+1}>1)\le B_0 .
 \]
 There is a last $s$ with $V_s<a$, since the record starts at zero.
-Summing over the possible indices and comparing with an integral bounds the probability by $B_0(1+2\log(M_0)/D)$. Now $B_0/D=64\epsilon h^q$ gives \eqref{tail}.
+Summing over the possible indices and comparing with an integral
+bounds the probability by
+\[
+ B_0\left(1+\frac4{3D}\log(1+3(M_0-1)D/4)\right).
+\]
+Now $B_0/D=12\epsilon h^{\min(m,q)}$ and $D\le1$ give \eqref{tail}.
 All expectations here may be taken conditionally at block start. No estimate conditions on $\reg$.
 \end{proof}
 
@@ -424,16 +568,23 @@ For $bS$ bounded, this makes the total bias $b(S+H/h)$ of order at most $\sqrt{b
 The comparison below adapts the potential of Peng, Tang and Jia~\cite[Appendix D]{ptj}.
 The total step size on a future interval is random. We first test deterministic candidates for that total, then select one on the event where all tests hold.
 
-Consider a deterministic window $[\tau,T]$ meeting at most two adjacent uniform blocks, or contained in one projected block on the line. Let $B$ be the minimum value of $b$ and $L$ the larger value of $\ell$ on the window. Adjacent $b$ values have ratio at most two.
+Consider a deterministic window $[\tau,T]$ meeting at most two adjacent unprojected blocks, or contained in one projected block on the line. Let $B$ be the minimum value of $b$ and $L$ the larger value of $\ell$ on the window. Adjacent $b$ values have ratio at most two.
 Put $S_i=\sum_{t=i}^T\eta_t$, $S_{T+1}=0$.
-Assume radius control, \eqref{interval}, \eqref{suffix} at the end of each block portion and $S_\tau\le5/B$. Then, with $R_t=\eta_t^2(\norm{e_t}^2+\E_{t-1}\norm{e_t}^2)$, every suffix satisfies
+Assume radius control and $S_\tau\le5/B$. In each block met by
+the window, assume \eqref{interval} on every subinterval from the block
+reset through its last update in the window, including intervals before
+$\tau$. Require \eqref{suffix} for every suffix of each block portion
+ending at that portion's last update. Then, with $R_t=\eta_t^2(\norm{e_t}^2+\E_{t-1}\norm{e_t}^2)$, every suffix satisfies
 \begin{equation}\label{tails}
- \sum_{t=i}^T\eta_t\norm{\E_{t-1}e_t}\lesssim\sqrt{B(1+S_i)},
- \qquad
- \sum_{t=i}^T R_t\le64B(1+S_i).
+ \sum_{t=i}^T\eta_t\norm{\E_{t-1}e_t}\le3BS_i+\sqrt{BS_i/L},
+ \quad \sum_{t=i}^T R_t\le8B(1+S_i).
 \end{equation}
-The first estimate follows from \eqref{clip} and \eqref{bias} on each portion.
-For the second, $\eta_t^2\norm{e_t}^2\le2W_t+8\eta_t^2$ and \eqref{cost} give $R_t\le2W_t+72\epsilon b\eta_t$ in each block. Sum and apply \eqref{suffix}.
+For the first bound apply \eqref{clip} and \eqref{bias} on each
+portion. Use $b\le2B$, $L\le2\ell$ on either portion and
+$\epsilon\le10^{-10}/\ell$. For the second,
+$\eta_t^2\norm{e_t}^2\le2W_t+8\eta_t^2$ and \eqref{cost} give
+$R_t\le2W_t+20\epsilon b\eta_t$. Sum and apply \eqref{suffix}
+separately on the at most two portions.
 
 \begin{lemma}[Comparison on a window]\label{compare}
 Let $z$ be a bounded comparator known at the window start, feasible for the projection if used. With at most $(T-\tau+2)^2$ additional tests of failure probability $\ee^{-L}$ each, the preceding conditions imply
@@ -441,7 +592,7 @@ Let $z$ be a bounded comparator known at the window start, feasible for the proj
  G(x_{T+1})\le C_0\left(G(z)+
  \frac{\norm{x_\tau-z}^2}{1+S_\tau}+BL^2\right)
 \end{equation}
-for an absolute constant $C_0$.
+with $C_0=400$.
 \end{lemma}
 
 \begin{proof}
@@ -454,18 +605,23 @@ For each deterministic integer $j=0,\ldots,T-\tau+1$, set $y_\tau=z$ and define
  \end{aligned}
 \]
 When $U_i<1$ instead freeze $y_i$ and set $Y_i=0$, without dividing by $U_i$.
-Apply the third test of \eqref{tests} on every prefix for every fixed $j$, with $u=L$ and $\rho=1/(1024BL)$. The multiplier of $e_i$ is predictable. Bounded movements on finite windows, bounded comparators and Lipschitz gradients ensure square integrability even outside the radius event.
+Apply the third test of \eqref{tests} on every prefix for every fixed $j$, with $u=L$ and $\rho=1/(48BL)$. The multiplier of $e_i$ is predictable. Bounded movements on finite windows, bounded comparators and Lipschitz gradients ensure square integrability even outside the radius event.
 
 After testing, take $j=\lceil S_\tau\rceil$, which is in the grid since $\eta_i\le1$.
 Then $U_i=\zeta+S_i$ with $1\le\zeta<2$. All conditional quantities below are those of the tested members evaluated at this index. No conditional expectation uses knowledge of the selection.
 Summation by parts in \eqref{tails} yields
 \begin{equation}\label{parts}
- \sum_i R_i/U_i\le64BL,\qquad
- \sum_i\eta_i\norm{\E_{i-1}e_i}/\sqrt{U_i}\lesssim\sqrt B\,L .
+ \sum_i R_i/U_i\le8BL,\qquad
+ \sum_i\eta_i\norm{\E_{i-1}e_i}/\sqrt{U_i}\le 2\sqrt{BL} .
 \end{equation}
 Indeed, for weights $U_i^{-a'}$ with $a'=1$ or $1/2$, the coefficient on a later tail, multiplied by $U_i^{a'}$, is
 $1-(U_i/U_{i-1})^{a'}\le a'\log(U_{i-1}/U_i)$.
-Use $1+\log(U_\tau/U_T)\le L$, as $U_\tau\le7/B$ and $B\ge n^{-1/q}$ for the larger dyadic index.
+Use $1+\log(U_\tau/U_T)\le L$, as $U_\tau\le7/B$ and
+$B\ge n^{-1/q}$ for the larger dyadic index. This gives $8BL$ for
+the square tail and at most $\sqrt{BL}$ for the square-root term in the
+bias tail. The linear term contributes at most
+$3B\sum_i\eta_i/\sqrt{U_i}\le6B\sqrt{S_\tau}$ by integration,
+and $6B\sqrt{S_\tau}\le\sqrt{BL}$ since $S_\tau\le5/B$ and $L\ge230$.
 
 Let $x^+=\Pi(x-\eta(\nabla f(x)+e))$, with $\Pi$ the identity or interval projection. For feasible $y$,
 \begin{equation}\label{proj}
@@ -483,33 +639,40 @@ Convexity in the recursion for $y_{i+1}$ and \eqref{proj} divided by $U_i$ there
 \]
 On each prefix, \eqref{parts} yields
 \[
- \sum\bar Y_i\le C_1\sqrt{MB}\,L\le M/4+C_1^2BL^2,\qquad
- \sum(Y_i^2+\overline{Y_i^2})\le128MBL .
+ \sum\bar Y_i\le2\sqrt{2MBL}\le M/6+12BL,\qquad
+ \sum(Y_i^2+\overline{Y_i^2})\le16MBL .
 \]
-For the conditional square, first take out the predictable multiplier and only then bound $\norm{x_i-y_i}^2\le2MU_i$ pathwise.
-The chosen $\rho$ makes the square term cost at most $M/8$ in \eqref{tests}, while $L/\rho=1024BL^2$.
-The recursion gives $M\le P_\tau+M/2+O(BL^2)$.
+For the conditional square, first take out the predictable multiplier
+and only then bound $\norm{x_i-y_i}^2\le2MU_i$ pathwise.
+The square term in \eqref{tests} costs at most $M/3$, while
+$L/\rho=48BL^2$. Thus
+\[
+ M\le P_\tau+M/2+(20L+48L^2)B\le P_\tau+M/2+50BL^2
+\]
+since $L\ge100\log 10$.
 Smoothness at $y-\nabla f(y)$ implies $\norm{\nabla f(y)}^2\le2G(y)$, whence $G(x)\le2G(y)+\norm{x-y}^2$.
 Since $U_{T+1}<2$, we have $G(x_{T+1})\le4P_{T+1}$. This proves \eqref{last}.
 \end{proof}
 
-\subsection{Completion of the dimension-uniform bound}
+\subsection{The two unprojected rules}
 
 Let $n\le T<2n$, $n\ge2$. Take $\tau=n/2$ and $z=x^\star$. The entire preceding block contributes at least $\epsilon_{n/2}/b_{n/2}$, so the prefix bounds on $\reg$ give
 $\epsilon_n/(2B)\le S_\tau\le5/B$ with $B=b_n$.
 Only the two deterministic endpoints $n-1$ and $T$ require \eqref{suffix}.
-At a late endpoint use Lemma~\ref{fixed} with the corresponding block length and $h^q=\delta$. At an early endpoint \eqref{interval} suffices.
+At a late endpoint use Lemma~\ref{fixed} with the corresponding block length and $h^{\min(m,q)}=\delta$. At an early endpoint \eqref{interval} suffices.
 The two tail probabilities, $\Pr(\reg^c)$ and the grid cost $(2n+1)^2\ee^{-L}$ sum to less than $\delta$ by \eqref{params}.
 Consequently \eqref{last} gives, with probability at least $1-\delta$,
 \begin{equation}\label{uniform}
- G(x_{T+1})\lesssim\log^4(\ee T/\delta)
- \min\{T^{-\beta},\,T^{-1/q}\delta^{-1/q^2}\}.
+ G(x_{T+1})\lesssim\log^2(\ee T/\delta)
+ \min\{T^{-\beta},\,T^{-1/q}\delta^{-1/(qm)}\},\qquad m\in\{1,q\}.
 \end{equation}
 For $T=1$ radius control and smoothness suffice.
 
 For $\beta\le r\le\alpha$ put $\theta=(r-\beta)/(\alpha-\beta)=qF\in[0,1]$.
-Using $\min(u,v)\le u^{1-\theta}v^\theta$ gives the power $\theta/q^2=F/q$.
-Below $\beta$ the first term suffices. This proves the uniform upper bound, including both breakpoints, and the upper bound in \eqref{gap}.
+Using $\min(u,v)\le u^{1-\theta}v^\theta$ gives the power $\theta/(qm)=F/m$.
+Below $\beta$ the first term suffices. This proves the uniform upper bound in \eqref{answers}, the upper
+bound in \eqref{gap} and the upper bound in Theorem~\ref{preset} when
+the schedule knows $\delta$.
 
 \section{Randomized interval search on the line}\label{line}
 
@@ -545,11 +708,11 @@ On a motion prefix, $S\le2L_0a+H\le4h/b+H$. Since $bH\le\sum W_i$, substitution 
 \]
 In a late block the extra $L_0$ rounds cannot all be recovery steps, since $L_0a\ge h/b>H$. Thus motion ends with $V<a\le1$ and \eqref{suffix} holds at that random end. In an early block it follows directly from \eqref{interval}.
 
-For all motion subintervals $I$ impose the second test in \eqref{tests} on both signs of $\eta_i e_i$ in oriented coordinates, with $K=\sqrt\epsilon\,h$.
+For all motion subintervals $I$ impose the second test in \eqref{tests} on both signs of $\eta_i e_i$ in oriented coordinates, with $K=h/(100\ell)$.
 Here $|\eta_i e_i|\le6\epsilon h$ and the conditional squares sum to at most $400\epsilon h^2$ by \eqref{cost} and the prefix bounds. With $H$ taken over the motion prefix through $I$, we obtain
 \begin{equation}\label{signed}
  \left|\sum_I\eta_i e_i\right|
- \le b\sum_I\eta_i+bH/h+(400+\ell)\sqrt\epsilon\,h
+ \le b\sum_I\eta_i+bH/h+(40000\epsilon\ell+1/100)h
  \le b\sum_I\eta_i+h/20 .
 \end{equation}
 
@@ -559,7 +722,7 @@ Counting pairs of window endpoints, grid members, prefixes and the other tests g
 \[
  10^4J(2L_0+2)^4\ee^{-\ell}\le\delta/(100n^2)
 \]
-using $16\log\ell\le0.39\ell$ for $\ell\ge100\log10$.
+using $4\log\ell\le0.1\ell$ for $\ell\ge100\log10$.
 Call their simultaneous success over all epochs the regular event. Its failure probability is below $\delta/10$.
 
 \subsection{Accuracy at epoch ends}
@@ -581,13 +744,13 @@ A used slot with $R>x^\star$ must have
 \[
  x^\star<R\le x^\star+2h .
 \]
-There are at most four such grid indices in each orientation, fixed by the instance. At motion end \eqref{last} with comparator $l$ bounds the gap by $O(G(l)+b\ell^2)$. During motion this comparison holds at the specified time if \eqref{suffix} holds there.
+There are at most three such grid indices in each orientation, fixed by the instance. At motion end \eqref{last} with comparator $l$ bounds the gap by $O(G(l)+b\ell^2)$. During motion this comparison holds at the specified time if \eqref{suffix} holds there.
 
-Fix a deterministic time in the epoch. The union over both orientations contains at most eight candidate indices. Hence the probability that the time is assigned to one of them is at most $8/J\le4h$, even when the orientation depends on the offset.
+Fix a deterministic time in the epoch. The union over both orientations contains at most six candidate indices. Hence the probability that the time is assigned to one of them is at most $6/J\le3h$, even when the orientation depends on the offset.
 For each fixed offset, the relative time in the slot is deterministic. Conditionally on the starting history, Lemma~\ref{fixed} with $M_0=2L_0$ bounds the probability of still being in motion with $V_{t+1}>1$. For this test reset the record to zero on inactive rounds.
 Sum over candidate offsets without conditioning on the regular event or on future motion. In a late epoch the additional failure probability is at most
 \[
- 4h\cdot192\epsilon(1+\log(2L_0))h^q<\delta/2,
+ 3h\cdot16\epsilon(1+\log(2L_0))h^q<\delta/2,
  \qquad h^{q+1}=\delta .
 \]
 In an early epoch \eqref{suffix} already holds. The preceding epoch controls the initial gap because $b_{n/2}\le2b_n$. For $n=1$ use $G(0)\le1/2$.
@@ -596,15 +759,612 @@ Finally $b^{-q}=nh$, so $(1+6J)L_0$ lies between $n$ and $40n/\epsilon_n$.
 At a time $T$ in epoch $n$, $T\le80n/\epsilon_n$ and $n\le2T$.
 Replacing $n$ by $T$ costs only logarithms. In particular, with probability at least $1-\delta$,
 \[
- G(x_{T+1})\lesssim\log^4(\ee T/\delta)
+ G(x_{T+1})\lesssim\log^{2+1/q}(\ee T/\delta)
  \min\{T^{-\beta},\, T^{-1/q}\delta^{-1/(q(q+1))}\},
 \]
-since $2+4/q\le4$. Interpolating as in \eqref{uniform} gives $F/(q+1)$.
+since $T/n\le80\cdot10^{10}\ell_n$ and $\beta\le1/q$. Interpolating as in \eqref{uniform} gives $F/(q+1)$.
 This completes the proof of Theorem~\ref{main}.
 
-\section{What remains open in fixed dimension}
+\section{Clipping schedules fixed before the run}\label{static}
 
-For a prescribed $d\ge2$ the width of \eqref{gap} is
+We allow more freedom than the choice of a clipping radius and a step
+size. Let $\phi_t:[0,\infty)\to[0,\infty)$ be nondecreasing with
+$\phi_t(0)=0$ and $\phi_t(v)/v$ nonincreasing for $v>0$. Use
+\[
+ x_{t+1}=x_t-\phi_t(\norm{g_t})\,g_t/\norm{g_t}
+\]
+with zero movement at $g_t=0$. Clipping gives
+$\phi_t(v)=\eta_t\min(v,\lambda_t)$. The entire sequence of responses
+is chosen before the run from the parameters and an independent seed,
+with joint measurability in the seed and the input. There is no
+independence requirement across times. Risk averages over both the
+seed and the observations.
+
+\begin{theorem}\label{preset}
+For $1<p\le2$ and $0\le r\le1/q$, the smallest admissible power
+for preassigned schedules, both in each fixed dimension and uniformly
+over dimensions, is
+\[
+ \begin{array}{ll}
+ F & \text{if the schedule can use }\delta,\\[2pt]
+ 0 & \text{if it cannot and }r\le\beta,\\[2pt]
+ F/((q+1)r-1) & \text{if it cannot and }\beta<r\le1/q .
+ \end{array}
+\]
+Deterministic schedules attain these powers. Both lower bounds hold
+for the larger class of preassigned responses above, even on the line
+with i.i.d. additive noise.
+\end{theorem}
+
+Peng, Tang and Jia~\cite[Theorems 2 and 5]{ptj} gave both upper bounds
+for each $r$. Sections~\ref{blocks}--\ref{potential} gave a single
+schedule for all $r$ when $\delta$ is available. We prove the converse
+for both models together, and give a short proof of the upper bound
+without $\delta$ at the end of this section.
+
+\subsection{Two noise laws and a common schedule}
+
+The lower bound uses two kinds of error. A symmetric shock can separate
+two trajectories for many rounds. A frequent small positive noise can
+drive an iterate to the left. To make progress to the right in the
+second experiment, the rule needs enough large responses to rare draws
+to offset this drift. We normalize the required progress by the total
+drift for each seed. This lets us treat unbounded random schedules
+without imposing any moment condition on the parameters.
+
+Suppose $\beta<r\le1/q$ and that \eqref{risk} holds with $c$ strictly
+below the asserted power in the model under consideration. Let $N$ tend
+to infinity through powers of two. We will test a distant minimizer at
+loss scale $b=N^{-u}$ and test symmetric shocks at a possibly larger
+scale $B=N^{-2v}$ with failure probability $\delta=N^{-z}$. We choose
+positive $u,v,z$ so that
+\begin{equation}\label{choicestatic}
+ u<r,\qquad 1-qu<v\le u/2,\qquad
+ 1-qu+u-2v<z,\qquad 2v<r-zc .
+\end{equation}
+If the schedule uses $\delta$, take $z=1/(2q+1)$,
+$\beta<u<r-zc$ and $2v=u$. Use $\delta$ for both experiments.
+Otherwise we may test the distant minimizer at confidence $1-1/4$,
+using exactly the same distribution of schedules as for the symmetric
+shocks. At $u=r$, $v=1-qr$, the lower threshold on $z$ is
+$(q+1)r-1>0$ and $r-2v=F$. Since $c((q+1)r-1)<F$, we may first
+take $z$ just above this threshold, then set $u=r-\kappa$ and
+$v=1-qr+(q+1)\kappa$ for sufficiently small $\kappa>0$.
+This gives \eqref{choicestatic} even at $r=1/q$.
+
+Set
+\[
+ m=8b,\qquad P=K m^q,\qquad A=2m/P,\qquad M=NP.
+\]
+We use i.i.d. additive noise throughout each experiment. The symmetric
+law gives $+A$ and $-A$ with probability $P/2$ each and zero otherwise.
+The skewed law gives $2m-A$ with probability $P$ and $2m$ otherwise.
+Both means vanish. Their $p$th moments are at most
+$(2m)^p+PA^p=(2m)^p+2^p K^{1-p}\le1$ for fixed sufficiently large
+$K=K(p)$ and all large $N$. The useful consequences of \eqref{choicestatic}
+are
+\begin{equation}\label{smallrates}
+ M\sqrt B\longrightarrow0,\qquad M\delta B/b\longrightarrow0
+\end{equation}
+at polynomial rates. The first limits progress from small movements,
+and the second will limit the larger ones.
+
+For a given seed define the response lengths and the normalization
+\[
+ w_i=\phi_i(m),\qquad d_i=\phi_i(A),\qquad
+ W=1+\sum_{i=1}^N w_i .
+\]
+Run on $H_m(x-1)$ with the skewed noise. On an ordinary draw the
+observation is at least $m$, so the iterate decreases by at least $w_i$.
+On a rare draw its increase is at most $d_i$. Since $w_i\le d_i$,
+\[
+ x_{N+1}\le 1-W+2\sum_{i\ \mathrm{rare}}d_i .
+\]
+The risk bound at $N$ forces $x_{N+1}>1/2$ with probability at least
+$3/4$ for large $N$, since the threshold is at most $b$ and
+$H_m(1/2)>b$. Thus $\sum_{i\ \mathrm{rare}}\min(d_i/W,1)>1/4$
+on success. The seed is independent of the rare draws. Consequently
+\begin{equation}\label{demand}
+ P\,\E\sum_{i=1}^N\min(d_i/W,1)\ge 3/16 .
+\end{equation}
+
+\subsection{How long a random sign remains visible}
+
+Partition $1,\ldots,N$ into dyadic blocks $I=[n,2n)\cap[1,N]$,
+$n=1,2,4,\ldots,N$, using integer endpoints. The indices in blocks
+with $n<N^{1-2v}$ contribute at most $2MN^{-2v}=o(1)$ to
+\eqref{demand}. On each remaining block set
+\[
+ B_n=B\sqrt{N/n},\qquad R=B_n/b\ge1,\qquad M_n=nP .
+\]
+Then $B_n\le N^{-v}$ and the risk threshold at every $t\in I$ with
+failure probability $\delta$ is at most $B_n$ for large $N$, since
+$r\le1/2$ and $2v<r-zc$. Also
+\begin{equation}\label{uniformsmall}
+ M_n\sqrt{B_n}\le M\sqrt B,\qquad M_n\delta R\le M\delta B/b .
+\end{equation}
+
+Use the symmetric noise on a centered objective $H_s$.
+For a movement length $D\ge 4\sqrt{8B_n}$ we use the slope
+\[
+ s=m\max(1,R/D).
+\]
+For $D\le R$ we choose $D$ deterministically. For $D\ge R$ the slope
+is always $m$, so we can group movements by a seed-dependent $D$
+without changing the instance. In both cases $s\le D/4$, $s\le A/2$
+and $H_s(D/4)\ge sD/8\ge B_n$ for large $N$.
+
+Fix a seed. Select the indices $i\in I$ with $d_i\ge D$, and write
+$K_D$ for their number. We may discard all indices for some seeds,
+in which case $K_D=0$. Split $I$ into at most
+\[
+ J_D=1+16W\max(1,R/D)/D
+\]
+consecutive pieces so that in each piece the sum of $w_i$ after its
+first index is at most $D/[16\max(1,R/D)]$. Accumulate from the right,
+closing a piece including the index that first takes the sum over this
+threshold. Only the leftmost piece may have smaller total cost.
+
+Consider the endpoint just after the $j$th selected draw of a piece.
+The chance of at least one nonzero noise among these $j$ draws is
+$1-(1-P)^j$. On this event pair outcomes by reversing the sign at the
+first such draw and keeping every other noise fixed. The two observations
+at that draw have opposite signs and magnitudes at least $A/2$.
+Each movement has length at least $\phi_i(A/2)\ge d_i/2$, so the new
+positions differ by at least $D$. At each subsequent draw $i$ the
+observations differ by at most $2s$, since the noises are identical.
+The loss of separation is at most
+\[
+ 2\phi_i(2s)\le4\phi_i(s)\le4 w_i\max(1,R/D).
+\]
+Indeed, for observations of opposite signs both magnitudes are at most
+$2s$. For the same sign use subadditivity of $\phi_i$, which follows by
+bounding $\phi_i(x)$ and $\phi_i(y)$ below by $x$ and $y$ times
+$\phi_i(x+y)/(x+y)$ when $x+y>0$.
+Thus the final separation is at least $3D/4$. One of the paired positions
+has absolute value strictly above $D/4$. The pairing preserves probability
+because the schedule is unchanged.
+
+The conditional failure probability at this endpoint is at least
+$[1-(1-P)^j]/2\ge Pj/[2(1+Pj)]$. A piece with $k$ selected draws
+therefore contributes at least $Pk^2/[4(1+Pk)]$ to the expected number
+of failures. Sum over pieces by Cauchy--Schwarz, then average over seeds.
+The total over all deterministic times in $I$ bounds the selected
+failures, giving
+\begin{equation}\label{randomcount}
+ n\delta\ge\frac14\E\frac{P K_D^2}{J_D+P K_D}.
+\end{equation}
+We used no risk guarantee conditional on the seed.
+
+\subsection{Summing the costs over movement lengths}
+
+Consider the following two collections of levels, discarding all indices
+on seeds outside the stated condition.
+\begin{enumerate}
+\item $D=4\sqrt{8B_n}\,2^j\le R$, $j\ge0$ an integer, with $W\ge D$.
+\item $D=2^{-j}W$, $j\ge0$ an integer, with $D\ge R$.
+\end{enumerate}
+In the second collection use $H_m$ for every seed, also on discarded
+seeds. Write $a=D/W$ on retained seeds and $a=0$ otherwise.
+For $X=P\E[aK_D]$, Cauchy--Schwarz in \eqref{randomcount} gives
+\[
+ X^2\le4M_n\delta\,\E[a^2(J_D+P K_D)] .
+\]
+In the first collection $a^2J_D\le1+16R/W\le17R$ and $a\le1$,
+hence $X\lesssim\sqrt{M_n\delta R}+M_n\delta$.
+There are $O(\log N)$ such levels. In the second collection
+$a^2J_D\le17\cdot2^{-j}$ and $a\le2^{-j}$, giving
+$X\lesssim 2^{-j/2}\sqrt{M_n\delta}+2^{-j}M_n\delta$.
+The latter series converges even for unbounded random schedules.
+
+For each $i$, let $y=\min(d_i,W)$. If $y\ge4\sqrt{8B_n}$, one of
+the retained levels satisfies $y/4\le D\le y$. Use the first collection
+for $y\le2R$ and the second for $y>2R$. Thus
+\[
+ P\E\sum_{i\in I}\min(d_i/W,1)
+ \le 4M_n\sqrt{8B_n}+4\sum_{\text{levels}}X .
+\]
+The sum over all blocks tends to zero by \eqref{smallrates} and
+\eqref{uniformsmall}, contradicting \eqref{demand}. Embedding the
+line in a coordinate axis proves both lower bounds in every dimension.
+
+\subsection{The matching schedule without a confidence input}\label{noconfup}
+
+We give a variant of the argument of Peng, Tang and Jia~\cite[Appendix J]{ptj}.
+We interpolate a concentration bound based on a deterministic cap
+on each weighted squared error with a first-moment bound on their sum.
+It suffices to treat $\beta\le r\le1/q$, using $r=\beta$ for slower
+rates. In each dyadic block $[n,2n)$, $n=2^j$, use
+\[
+ b_n=n^{-r},\quad h_n=n^{qr-1},\quad
+ \epsilon_j=10^{-10}(1+j)^{-2},\quad
+ \eta_i=\epsilon_j/(nb_n),\quad \lambda_i=4b_n^{1-q}.
+\]
+Thus $\eta_i\lambda_i=4\epsilon_j h_n$ and the rule uses no $\delta$.
+
+\paragraph{A radius estimate.}
+Write $\mu_i=\nabla f(x_i)$, $a(g)=\min(1,\lambda_i/\norm g)$
+with $a(0)=1$, and $C_i=A_i\mu_i+d_i$ with
+$A_i=\E_{i-1}a(g_i)$. Globally,
+\[
+ \norm{\E_{i-1}d_i}\le b_n,\qquad
+ \E_{i-1}\norm{d_i}^2\le 10b_n^{2-q},\qquad \norm{d_i}\le3\lambda_i .
+\]
+Indeed $a$ is $1/\lambda_i$-Lipschitz. Subtract $a(\mu_i)$ in the
+expectation of $a(g_i)(g_i-\mu_i)$ and use
+$\min(1,t)\le t^{p-1}$ to bound the bias by $\lambda_i^{1-p}$.
+For the conditional variance compare $C_i$ to $\clip(\mu_i,\lambda_i)$.
+Their distance is at most $\min(\norm{g_i-\mu_i},2\lambda_i)$.
+The range bound follows by centering $C_i$ and adding the bias.
+
+Put $R=100\log(10/\delta)$. Until the first exit from radius $R$,
+including the step causing it, the increase in squared distance is at most
+\[
+ R Y_i+Z_i,\quad Y_i=2\eta_i\ip{d_i}{x^\star-x_i}/R,
+ \quad Z_i=2\eta_i^2\norm{d_i}^2.
+\]
+Here $\norm{\mu_i}^2\le2G(x_i)$ and $2\eta_i A_i\le1$ absorb the
+gradient terms as in the squared-distance expansion.
+Set both variables to zero after the exit. They have absolute value at
+most one, and
+\[
+ \sum_i(|\bar Y_i|+\overline{Y_i^2}+\bar Z_i)
+ \le\sum_{j\ge0}(2\epsilon_j+60\epsilon_j^2 h_{2^j})<1 .
+\]
+Apply the second and first tests in \eqref{tests} respectively, maximally
+over prefixes with $K=1$, $u=\log(10/\delta)$. Outside probability
+$\delta/5$, the squared distance stays below
+$1+R(1+u)+2+u<R^2$.
+
+\paragraph{The last two blocks.}
+Let $n\le T<2n$, $n\ge2$, $\tau=n/2$ and abbreviate $b=b_n$, $h=h_n$,
+$L=\log(10T/\delta)$. If $\lambda_\tau<2R$, then $b^{-1}\lesssim R$
+because $q\ge2$, and the radius bound gives $G(x_{T+1})\lesssim bL^3$.
+Otherwise, whenever the queries through $i$ are inside the radius,
+$e_i=C_i-\mu_i$ satisfies
+$\norm{\E_{i-1}e_i}\le2b$ and
+$\E_{i-1}\norm{e_i}^2\le 8 b_{n'}^{2-q}$ on the block with index $n'$,
+by the proof of \eqref{clip} with $\norm{\mu_i}\le\lambda_i/2$.
+
+Take $U_i=1+S_i$ in the window proof. These weights are deterministic.
+With $J_i$ the predictable indicator of no exit through query $i$, put
+\[
+ Q=\sum_{i=\tau}^T J_i\eta_i^2
+      (\norm{e_i}^2+\E_{i-1}\norm{e_i}^2)/U_i .
+\]
+We have $\E Q\lesssim hbL$ since
+$\eta_i b_{n'}^{2-q}=\epsilon_{\log_2 n'}h_{n'}b_{n'}\le4hb$ and
+$\sum_i\eta_i/U_i\le\log U_\tau\le 2L$.
+The same bound holds pathwise for the predictable sum in $Q$.
+The realized summands are bounded by a constant times $h^2$ since
+$h_{n/2}\le2h$. The first test in \eqref{tests} and Markov's inequality
+give, outside probability $2\delta/5$,
+\[
+ Q\lesssim L\min(h^2,hb/\delta)
+   = bL\min(n^F,n^{qr-1}/\delta)
+   \le bL\delta^{-c_0}.
+\]
+Here $h^2\ge b$, $c_0=F/(F+1-qr)=F/((q+1)r-1)$, and the last
+inequality takes weight $c_0$ on the second term.
+
+Choose a deterministic upper bound $K=C bL\delta^{-c_0}$ for $Q$ on
+this event, with $C\ge1$. Repeat the potential argument with comparator
+$x^\star$ and $\rho=1/(8K)$ in the third test of \eqref{tests}, using
+$u=L$ on all prefixes. For this test multiply $Y_i$ from
+Section~\ref{potential} by $J_i$. The failure cost is at most $T\ee^{-L}$.
+Pull the predictable factor $J_i\eta_i(y_i-x_i)/U_i$ outside the
+conditional second moment before using $\norm{y_i-x_i}^2\le2MU_i$,
+where $M$ is the peak potential. Thus on each prefix
+$\sum(Y_i^2+\overline{Y_i^2})\le2MQ$ for the stopped variables.
+On the intersection of the good events all $J_i=1$ and the weighted bias is at most
+$4b\sqrt{S_\tau}\lesssim\sqrt b$. Thus the conditional means contribute
+$O(\sqrt{Mb})\le M/4+O(b)$ and the
+square term costs at most $2\rho M Q\le M/4$. We obtain
+\[
+ G(x_{T+1})\lesssim R^2/(1+S_\tau)+KL
+ \lesssim b\delta^{-c_0}L^4,
+\]
+using $\epsilon_j/(2b)\le S_\tau\le2/b$ with $j=\log_2 n$. For $r>\beta$, the factor
+$R^2$ in the first term can be absorbed into a constant depending on
+$p,r$ times $\delta^{-c_0}$, giving a logarithmic power of two.
+The same observation applies to $R^3$ in the early case.
+The case $T=1$ follows directly
+from the radius bound. This completes Theorem~\ref{preset}.
+
+\section{Adaptation without knowing the confidence level}\label{blind}
+
+A related question in Agrawal~\cite[Section~6]{ag} is whether an
+adaptive rule can attain $F/q$ without knowing $\delta$. There is
+a strict obstruction even on the line. The key is that the same rule
+must make progress at one confidence level and limit overshoots at
+another.
+
+\begin{theorem}\label{noinput}
+Suppose $\beta<r\le1/q$ and a scalar rule independent of $\delta$
+satisfies \eqref{risk}. Then
+\[
+ c\ge \frac{F}{1-q+q^2r}\quad\text{on the line},\qquad
+ c\ge \frac{F}{q((q+1)r-1)}\quad\text{uniformly over dimensions}.
+\]
+More generally, in any fixed dimension $d$, if $c<r$ then
+\begin{equation}\label{freefinite}
+ 1-qr\ \ge\ \frac{r-c}{2-qc}
+     \sum_{i=0}^{d-1}\left(\frac{c}{2-qc}\right)^i .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $a=1-qr$, so $F=r-2a>0$. Use $d=k+1$ and choose
+\[
+ 0<v_k\le\cdots\le v_0<u<r,\qquad 1-qu<v_0,\qquad v_{k+1}=0.
+\]
+Suppose for each $0\le j\le k$ there is a $z_j>0$ with
+\begin{equation}\label{levelconf}
+ z_j>1-qv_j-v_{j+1},\qquad 2v_j<r-cz_j .
+\end{equation}
+We show that this is impossible. In the coupled construction of
+Section~\ref{lower} use horizontal scale $b=N^{-u}$ and set
+$D_j=s_j=N^{-v_j}$ for $0\le j\le k$. Keep the probabilities
+$P=K(8b)^q$ and $Q_j=K s_j^q$. The same global moment calculation
+applies. At time $N$, risk with $\delta=1/4$ gives
+$\E M_N\ge3/8$ for large $N$.
+
+For layer $j$, test loss against $s_j^2 w_t$ at confidence input
+$\delta_j=N^{-z_j}$ in the bound only. The rule is unchanged.
+By \eqref{levelconf} and $r\le1/2$ the marginal failure probability
+is at most $\delta_j$ for all $t\le N$ on every instance.
+Two good endpoints still give the allowance $\min(1,4D_jw_t)$, and
+a final crossing beyond this allowance gives translated loss greater
+than $s_k^2w_t$ since $8b=o(s_k)$. Repeating \eqref{entries}--\eqref{layers}
+and the final integration with these layer-specific thresholds gives,
+with $D_{k+1}=1$,
+\[
+ \frac38\le C_{p,d}\left(NPD_0+
+   \sum_{j=0}^k\delta_j(1+N Q_j D_{j+1})\right).
+\]
+Here $P\le Q_j$ for large $N$. Every term tends to zero.
+
+It remains to choose the scales. Suppose $c<r$ and
+\eqref{freefinite} fails. Set $\theta=c/(2-qc)<1$ and
+$S_j=\sum_{i=0}^{d-j-1}\theta^i$ for $0\le j\le d$, so $S_d=0$.
+Choose $v_0$ just above $a$ with
+$v_0<(r-c)S_0/(2-qc)$, $v_0<r$ and $(q+1)v_0<1$.
+Put $v_j=v_0 S_j/S_0$. These powers are nonincreasing and
+\[
+ (2-qc)v_j-cv_{j+1}=(2-qc)v_0/S_0<r-c\qquad (j<d).
+\]
+Thus we can choose each $z_j$ just above $1-qv_j-v_{j+1}>0$
+and $u$ just below $r$, giving the contradiction above.
+
+For $d=1$, \eqref{freefinite} gives $c(1-qa)\ge F$.
+For a uniform power we can take $d\to\infty$ in the necessary
+inequality, giving $c(1-(q+1)a)\ge F$.
+Both conclusions also hold if $c\ge r$, since $r\le1/q$.
+\end{proof}
+
+The right side of \eqref{freefinite} equals
+$(r-c)(1-\theta^d)/(2-(q+1)c)$, with $\theta=c/(2-qc)$.
+It decreases strictly from $r/2>1-qr$ to zero as $c$ runs from zero to
+$r$, since $(q+1)r<2$. The root at equality gives a lower
+bound that converges monotonically to the uniform one as $d$ grows.
+Both the line and uniform lower bounds exceed $F/q$. At $r=1/q$ they give $c\ge1/q$,
+while Theorem~\ref{preset} gives $c=1$ for the best preassigned
+schedule without $\delta$. We do not determine the optimal adaptive
+power without this input.
+
+\subsection{How fast must a rule be able to recover?}
+
+The schedule in Section~\ref{noconfup} uses step sizes of order
+$t^{r-1}$ up to logarithms. We now allow adaptation, keeping only
+an upper bound on the steps taken on small observations. Suppose
+there are deterministic bounds $A_t\ge0$ independent of the instance
+and seed. We require, on every history and for every $N\ge1$,
+\begin{equation}\label{envelope}
+ 0<\norm{g_t}\le1\ \Longrightarrow\ c_t\le A_t,\qquad
+ \sum_{t=1}^N A_t\le C' N^r\log^\kappa(\ee N)
+\end{equation}
+for some finite $C',\kappa\ge0$. There is no restriction on the
+response to larger observations. The sum is over deterministic
+upper bounds, so a bound on the steps spent on the realized path
+alone would be weaker.
+
+\begin{theorem}\label{limited}
+Let $\beta<r\le1/q$. Without a confidence input, under
+\eqref{envelope} the optimal power is
+\[
+ \frac{F}{r}\quad\text{on the line},\qquad
+ \frac{F}{(q+1)r-1}\quad\text{in every dimension }d\ge2
+     \text{ and uniformly over dimensions}.
+\]
+In particular, both powers equal one at the statistical rate.
+\end{theorem}
+
+Any fixed positive cutoff can replace one in \eqref{envelope}.
+Indeed the lower bounds use the restriction only on observations
+of size at most $2s$ with $s\to0$, and the upper bounds impose it
+at all sizes. For $0<r\le\beta$ the optimal power remains zero.
+Use the schedule of Section~\ref{noconfup} with this $r$.
+The radius and predictable-sum estimates there are unchanged.
+Now $h^2\le b$ and $hb\le b$, so the first test alone gives
+$Q\lesssim bL$ outside probability $\delta/5$. The rest of the
+argument uses $c_0=0$. At $r=0$ one can stay at the origin.
+
+The extra coordinate allows us to charge the \emph{length} of a
+transverse excursion to its recovery cost. On the line we can charge
+only the crossing of each fixed target. Randomizing the time of a
+crossing and tapering the steps within each slot attains this lower
+cost.
+
+\paragraph{Lower bounds.}
+Set $a_0=1-qr$ and suppose the power is strictly below the claimed
+value. Take $z$ just above $r$ on the line and just above $r-a_0$
+in dimension two. In both cases $r-cz>2a_0$ and $z>a_0$.
+Choose $v$ just above $a_0$ and $u$ just below $r$ so that
+\[
+ 0<1-qu<v<\min(z,u),\qquad 2v<r-cz.
+\]
+Put $b=N^{-u}$, $m=8b$, $s=N^{-v}$, $P=K m^q$ and
+$\delta=N^{-z}$. Use the weights $w_t$ and the running progress
+$M_t,L_t$ of Section~\ref{lower}. Far success at confidence $3/4$
+gives $\E M_N\ge3/8$. At every $t\le N$ the probability of loss above
+$s^2w_t$ is at most $\delta$ by \eqref{risk}. Indeed $r\le1/2$
+and the exponent inequality is strict.
+
+First take $H_m(X-1)+H_s(Y)$ in the plane. On a progress draw of
+probability $P$, return $(H'_m(X-1),\xi m)/P$ with a fresh fair sign.
+Otherwise return $(0,H'_s(Y)/(1-P))$. This oracle is unbiased.
+Its raw moment is at most $2^{p/2}K^{1-p}+s^p(1-P)^{1-p}$, so the
+central moment condition holds for large $K$ and then large $N$.
+Write $[x]_0^1=\max(0,\min(1,x))$ and track the excess distance
+\[
+ U_t=[\,|Y_{t+1}|-2s w_t\,]_0^1,\qquad U_0=0.
+\]
+Call an endpoint bad if its transverse loss exceeds $s^2w_t$.
+Then $U_t>0$ implies a bad endpoint. On a progress draw following a
+good endpoint, $|Y_t|\le(3/2)s w_{t-1}$ for $t>1$, and $Y_1=0$.
+Since $L_t\le|Y_{t+1}-Y_t|$ and $L_t\le1/2$,
+\[
+ L_t\le U_t-U_{t-1}+5s w_t.
+\]
+Following a bad endpoint, adding two to the right side suffices.
+Off the progress draws $L_t=0$, and $U_t$ can decrease only from a
+bad endpoint, by at most $2s A_t$ since the observation has norm
+at most $2s\le1$ and the threshold decreases. Telescoping gives
+\[
+ \E M_N\le\delta+10NPs+2NP\delta+2s\delta\sum_{t\le N}A_t=o(1).
+\]
+Here the progress draw is fresh and $r-v-z<0$. This proves the
+lower bound in dimension two, hence in all higher dimensions.
+
+On the line use $H_m(X-1)$ and the translated objectives of
+Section~\ref{lower} with translation $y\in[0,1/2]$ and positive
+slope cap $s$. For either derivative $l$ return $l_+$ on every
+draw, adding $l_-/P$ with probability $P$. The raw moment is at
+most $s^p+K^{1-p}$ for large $N$. Couple the two processes through
+the first crossing as before. On the translated path $X^y$ put
+\[
+ U_t^y=\left[\frac{X^y_{t+1}-y-m}{s w_t}-2\right]_0^1,\qquad U_0^y=0 .
+\]
+Positivity implies translated loss above $s^2 w_t$. A decrease
+requires a positive preceding value and is at most $A_t$, since
+a leftward move uses an observation of size at most $s$.
+For $y\in(M_{t-1}, M_t-4s w_t)$ on the far path, the first crossing
+raises $U^y$ from zero to one, as $m\le s$. For each fixed $y$ the
+expected number of such crossings is bounded by the expected total
+positive variation, at most $\delta(1+\sum_{t\le N} A_t)$ by telescoping.
+Integrating the far-path intervals and charging the other progress
+to the rare draws gives
+\[
+ \E M_N\le 8NPs+\tfrac12\delta\left(1+\sum_{t\le N}A_t\right)=o(1)
+\]
+since $z>r$. This proves the line lower bound.
+
+The lower bounds extend to a moment assumption on the scalar
+coefficients. For $v'>1$, replace \eqref{envelope} by
+\[
+ \sum_{t\le N}\big\|c_t\ind_{\{0<\norm{g_t}\le1\}}\big\|_{L^{v'}}
+ \le C'N^r\log^\kappa(\ee N)
+\]
+uniformly over instances. Each lower bound of Theorem~\ref{limited}
+then holds multiplied by $1-1/v'$. Indeed, H\"older's inequality
+on the preceding bad event replaces $\delta\sum A_t$ in each
+recovery term by $\delta^{1-1/v'}$ times the displayed sum.
+Take $z$ just above $r/(1-1/v')$ on the line and
+$(r-a_0)/(1-1/v')$ in the plane. Under the strict contrary inequality
+we still have $r-cz>2a_0$, so choose $v$ near $a_0$ and $u$ near $r$
+as before.
+
+\paragraph{Matching schedules.}
+The upper bound of Section~\ref{noconfup} satisfies \eqref{envelope}
+since its step sizes sum to at most $n^r$ on a dyadic block.
+For the line, put $\chi=F/r\in(0,1]$ and use the epochs and slots of
+Section~\ref{line} with
+\[
+ b=n^{-r},\quad h=n^{qr-1},\quad
+ \ell=100(1+2r/\chi)\log(10n),\qquad \epsilon=10^{-10}/\ell .
+\]
+Keep the tests, decisions and lengths $L_0=\lceil b^{-q}/\epsilon\rceil$,
+$J=\lceil2/h\rceil$. In each used slot take exactly $2L_0$ projected
+steps, then test as before. With $k$ motion steps remaining, including
+the current step, use
+\[
+ \eta_i=a\,k/(2L_0),\qquad a=\epsilon h b^{q-1},\qquad
+ \lambda_i=4b^{1-q}.
+\]
+No record is needed. We have $h/b\le L_0 a\le2h/b$ and
+$h/b\le\sum_{\rm motion}\eta_i\le4h/b$.
+Projection only shortens a step. Even if all slots are used, the
+deterministic envelope $a$ over the epoch costs at most $40 n^r$,
+since the epoch lasts between $n$ and $40n/\epsilon$ rounds and
+$a=\epsilon n^{r-1}$. Summing over epochs proves \eqref{envelope}.
+
+We detail why tapering allows an accurate end to every slot.
+On any deterministic motion subwindow use $U_i=1+S_i$ and $Q$ from
+Section~\ref{noconfup} with $J_i=1$. The comparator is the initial
+point of the subwindow or the projection of $x^\star$ onto the slot.
+All estimates are conditional on the starting history. The predictable
+square sum and $\E Q$ are $O(hb\ell)$ by \eqref{clip},
+$\eta_i b^{2-q}\le\epsilon hb$ and $\sum\eta_i/U_i\le\log U_{\rm start}$.
+Each realized summand is $O(h^2)$. If the window ends with the motion,
+then $U_i\ge a k^2/(4L_0)$, giving the sharper bound
+\[
+ \eta_i^2\lambda_i^2/U_i\le a\lambda_i^2/L_0\le16\epsilon^2hb .
+\]
+Here $\norm{e_i}\le2\lambda_i$. By the first test in \eqref{tests}
+the whole sum is at most $K=C hb\ell$ at motion end except with
+probability $\ee^{-\ell}$, for a sufficiently large absolute $C$.
+
+Fix a deterministic $K\ge hb$ before testing. On paths with $Q\le K$,
+the potential argument of Section~\ref{noconfup} with $\rho=1/(8K)$ gives
+\begin{equation}\label{taper}
+ G(x_{\rm end})\lesssim G(z)+
+ \frac{|x_{\rm start}-z|^2}{1+S_{\rm start}}+K\ell
+\end{equation}
+outside one additional test of cost $\ee^{-\ell}$ per prefix.
+Indeed the weighted bias is at most $2b\sqrt{S_{\rm start}}\le4\sqrt{hb}$,
+and the sum of both square terms is at most $2MQ$. The signed test
+\eqref{signed} holds with $H=0$ since $\sum\eta_i\le4h/b$ and
+\eqref{cost} holds for $\eta_i\le a$ on base steps. The proof of
+Section~\ref{line} for lag and termination thus gives $O(b\ell^2)$
+loss at epoch end. It uses \eqref{taper} for every suffix to motion
+end and $|x_{\rm start}-z|\le2h$ for the full motion.
+For each fixed $(T,\delta)$ include also the exponential tests below
+on motion prefixes. Only two values of $K$ are needed, one for motion
+ends and one for the specified prefix. The preceding epoch needs
+only its terminal guarantee. Counting as in Section~\ref{line}, the total
+failure probability of all exponential tests in epoch $n$ is at most
+$10^4 J(2L_0+2)^4\ee^{-\ell}\le n^{-2r/\chi}/100$.
+Here $J\le3n$ and $L_0\le2n/\epsilon$.
+
+For the specified time it suffices to consider $\delta\ge n^{-r/\chi}$,
+since otherwise $b\delta^{-\chi}\ge1$ and the loss is at most two.
+For large $n$, regularity of this epoch and the preceding one costs
+at most $(1+2^{2r/\chi})n^{-2r/\chi}/100\le\delta/2$. The only remaining risk is inside the motion of
+a candidate slot. Its assignment costs at most $3h$ in probability.
+If $\delta\ge12h$, discard this event. Otherwise put
+$\zeta=\delta/(12h)$. For the prefix through the specified step use
+the first test and Markov's inequality as in Section~\ref{noconfup}.
+Conditionally at the slot start we can take
+\[
+ K=C\ell\min(h^2,hb/\zeta)
+ \lesssim \ell h^2\min(1,b/\delta)
+ \le \ell b\delta^{-\chi},
+\]
+since $h^2=b^{1-\chi}$. Only the proof uses $\zeta$ and $K$. The Markov failure probability $\zeta$ costs
+at most $3h\zeta=\delta/4$ after summing over offsets. The exponential
+tests fit the same epoch count, including all prefixes. As in
+Section~\ref{line}, no conditioning on epoch regularity is needed.
+Apply \eqref{taper} with the entering point as comparator. Its gap is
+bounded by the initial gap of the epoch. This gives $O(b\ell^2\delta^{-\chi})$
+at the specified time. Finally $n\le2T$ and $T\le80n/\epsilon$,
+so the logarithmic power $2+r$ suffices. The finitely many small
+epochs are covered by enlarging the constant depending on $p,r$.
+This proves Theorem~\ref{limited}.
+
+\section{The remaining gap in fixed dimension}
+
+Return to adaptive rules with $\delta$ supplied. For a prescribed
+$d\ge2$ the width of \eqref{gap} is
 \[
  \frac{F(q-1)}{q(q^{d+1}-1)} .
 \]
@@ -620,18 +1380,36 @@ The scales of Section~\ref{lower} attain equality. For finite $d$ this gives $A_
 
 The line search also relies on geometry specific to one dimension. Projecting $(2,1)$ onto the strip $|x_1|\le1$ gives $(1,1)$, which cannot be produced from the origin by scaling $(2,1)$. Moreover, a transverse displacement can spoil the loss at many points along a path. The argument bounding the number of candidate slots then has no immediate analogue.
 
-\subsection*{Finite checks and reproducibility}
+\subsection*{Formalization}
 
-The accompanying \texttt{verify.py} uses only the Python standard library. Running
-\texttt{python3 -I -B verify.py} checks identities and finite examples of the arguments above. The checks serve three purposes.
-\begin{itemize}\setlength{\itemsep}{2pt}
-\item \emph{Dimension and progress.} Rational arithmetic checks the scale recurrence, the width of \eqref{gap} and the strict choice of a dimension for powers approaching $F/q$. A two-dimensional example at $p=3/2$ enumerates four successive draws, checking the decomposition \eqref{layers} and the translated loss at crossings.
-\item \emph{Recovery and comparison.} Synthetic conditional costs exercise the base and recovery steps with enlarged test rates. Enumeration checks the record recursion and drift. Projected quadratic examples test the potential inequality and the instruction to freeze an infeasible grid member.
-\item \emph{Randomization.} The script counts candidate offsets for both orientations, including cases where $2/h$ is nonintegral. For the packing comparison in Appendix~\ref{packing} it enumerates seeds, centers and coins to check both joint bounds.
-\end{itemize}
-The finite tests complement the proofs. They cannot establish a guarantee for every conditional oracle or every horizon.
+The Lean~4 development covers selected arguments.
+For Lemma~\ref{progress}, \texttt{coupled\_budget} derives the progress
+inequality given coupled transitions, bounds on the probabilities of
+fresh draws and the two marginal risk bounds. Constructing these
+experiments from an arbitrary scalar rule is an analytic step.
+For the adaptive record, \texttt{late\_endpoint} proves the conditional
+estimate of Lemma~\ref{fixed} with coefficient $192$.
+For Lemma~\ref{compare}, \texttt{raw\_window} derives the comparison with
+coefficient $74240$ from the oracle assumptions, subject to the radius,
+projection, step and block cost conditions on the path.
+The one-dimensional obstruction above $1/q$ is proved by
+\texttt{above\_statistical\_rate} using a quadratic and a two-outcome
+oracle tree. The improved constants, the preassigned record, the
+assembly of the horizon-free algorithms, the optimality assertions
+for $r\le1/q$ and Theorems~\ref{preset}--\ref{limited} are proved
+here analytically.
 
-\clearpage
+\subsection*{Finite checks}
+
+The accompanying \texttt{verify.py} checks the exponent identities
+and enumerates examples of the coupled oracle, recovery record,
+window comparison and offset count. For Theorem~\ref{preset} it tests
+sign reversal under common future noise and the partition used to
+charge the selected draws. The script separately enumerates
+the two joint probabilities in Appendix~\ref{packing} and checks
+the layer exponents in Theorem~\ref{noinput} and the excess-distance
+and taper estimates in Theorem~\ref{limited}. The general proofs are analytic.
+
 \appendix
 \section{A packing comparison without convexity}\label{packing}
 
@@ -657,14 +1435,29 @@ With $s=\kappa_d T^{-1/(q+d)}$ and $\kappa_d$ sufficiently small, $(TP+1)/M\le1/
 Some fixed center thus forces gap at least $s^2/16$ with probability at least $1/2$.
 This excludes $r>2/(q+d)$ at fixed confidence in this larger objective class. The loss here measures global suboptimality and gives no stationarity conclusion.
 
-\section*{Author contributions and AI disclosure}
+\section*{Author contributions and use of AI}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{1}
+\begin{thebibliography}{9}
+\bibitem{ag}
+Siddharth Agrawal.
+\newblock The confidence cost of an unknown horizon for the last iterate of SGD.
+\newblock \href{https://doi.org/10.5281/zenodo.25608491}{Zenodo, doi:10.5281/zenodo.25608491}, 2026.
+
+\bibitem{chez}
+Savelii Chezhegov, Daniela A. Parletta, Andrea Paudice, and Eduard Gorbunov.
+\newblock High-probability bounds for the last iterate of clipped SGD.
+\newblock In \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/03382840834c7fbdc1e882fac11904d6-Abstract-Conference.html}{\emph{International Conference on Learning Representations}}, 2026.
+
+\bibitem{jiang}
+Wei Jiang, Haomin Bai, and Zechao Li.
+\newblock Last-iterate convergence of clipped SGD with linear decay.
+\newblock \href{https://arxiv.org/abs/2610.18555}{arXiv:2610.18555}, 2026.
+
 \bibitem{ptj}
 Yuxing Peng, Zhiqing Tang, and Weijia Jia.
 \newblock The cost of an unknown horizon for the last iterate of clipped SGD under heavy-tailed noise.
-\newblock \href{https://arxiv.org/abs/2610.33381v4}{arXiv:2610.33381v4}, 2026.
+\newblock \href{https://arxiv.org/abs/2610.33381}{arXiv:2610.33381}, 2026.
 \end{thebibliography}
 
 \end{document}
