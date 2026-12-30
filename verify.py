@@ -320,8 +320,8 @@ def line_slots():
 
 
 def preset_checks():
-    """Check both length grids and pair entire paths under a fixed seed."""
-    m, P = F(1, 256), F(1, 4096)
+    """Check the normalized finite grid and pair entire paths for each seed."""
+    m, P = F(1, 512), F(1, 4096)
     A = 2 * m / P
     check(P * (2*m - A) + (1-P)*2*m == 0)
     check(P * A**2 + (2*m)**2 <= 1)
@@ -359,25 +359,20 @@ def preset_checks():
         for R in [F(1), F(4)]:
             Bn = m*R/8
             D0 = F(1, 4) if R == 1 else F(1, 2)
-            check(D0**2 == 128*Bn)
-            levels = []
-            D = D0
-            while D <= min(R, W):
-                levels.append(D)
-                D *= 2
-            D = W
-            while D >= R:
-                levels.append(D)
-                D /= 2
-                large += 1
-            for y in [min(x, W) for x in d] + [min(W, F(j, 32)) for j in range(401)]:
-                check(y < D0 or any(y/4 <= D <= y for D in levels))
-            for D in levels:
-                ratio = max(1, R/D)
-                s, cap = m*ratio, D/(16*ratio)
+            check(D0**2 == 256*Bn)
+            levels = [F(1, 2**j) for j in range(4)]
+            for y in [min(1, x/W) for x in d] + [F(j, 128) for j in range(129)]:
+                cover = sum(rho for rho in levels if y*W >= max(D0, rho*W))
+                check(y <= D0 + F(1, 8) + 2*cover)
+            for rho in levels:
+                D = max(D0, rho*W)
+                slope = 8*Bn/max(D0, rho)
+                ratio = slope/m
+                large += D > R
+                s, cap = slope, D/(16*ratio)
                 check(huber(D/4, s) >= Bn and s <= min(A/2, D/4))
                 J = 1 + W/cap
-                check((D/W)**2*J <= (17*R if D <= R else 17*D/W))
+                check(ratio >= 1 and rho**2*J <= 17*R)
                 # Determine the longest valid suffix by looking at all cuts.
                 pieces, end = [], len(seed)
                 while end:
@@ -561,6 +556,90 @@ def limited_steps():
     print("Capped-step checks: transverse, translated and tapered", planar, crossing, tapered)
 
 
+def multiscale():
+    """Check the recovery decisions on arbitrary monotone record vectors.
+
+    In units of d(b), the thresholds are powers of two. At level j,
+    multiplying a charge P made at level k by the ratio of levels gives
+    the amount removed before truncation. Raising to q keeps the comparison
+    exact, even if the levels themselves are irrational.
+    """
+    from itertools import combinations_with_replacement
+    cases = 0
+    for q in (2, 3, 5):
+        h = F(1, 2)
+        base = h**(q-1)  # ba/d(b)
+        levels = range(4)
+        values = sorted({F(0), base/2, base, (1+base)/2, F(1), F(3, 2),
+                         F(2), F(15, 4), F(4), F(7), F(8), F(12)})
+        modes = set()
+        for raw in combinations_with_replacement(values, len(levels)):
+            V = raw[::-1]
+            full = [j for j in levels if V[j] >= 2**j]
+            if full:
+                k = max(full)
+                charge = F(2**(k+1))
+                modes.add(k)
+            elif V[0] >= base:
+                k, charge = 0, V[0]
+                modes.add("partial")
+            else:
+                k, charge = 0, F(0)
+                modes.add("base")
+            check(min(V[k], charge) >= charge/2)
+            for u in levels:
+                if not any(j >= u for j in full):
+                    for w in range(u, len(levels)):
+                        check(V[w]**q <= max(base, charge)**q * F(2)**(w-k))
+                else:
+                    check(sum(V[u:]) >= 2**u)
+                    check(min(V[k], charge) >= 2**u)
+            cases += 1
+        check(modes == set(levels) | {"partial", "base"})
+
+    # A factor one, in place of two, would not clear the next record.
+    # At q=2 take both current records equal to 3/2 in units of d(b).
+    check(F(3, 2)**2 > 2 and F(3, 2) < 2)
+    for q in map(F, (2, "21/10", 3, 7, 101, 1001)):
+        beta = 2/(2*q+1)
+        for t in (F(1, 10**6), F(1, 2), F(99, 100), F(1)):
+            r = beta + t*(1/q-beta)
+            a, f = 1-q*r, (2*q+1)*r-2
+            for j, denominator in enumerate((q*((q+1)*r-1), 1-q+q*q*r)):
+                c = f/denominator
+                check(0 < c <= 1/q and denominator == q*f+(q+j)*a)
+                check(c*denominator == f == denominator/q-a*(1+j/q))
+                for z in (F(0), denominator/2, denominator, 2*denominator):
+                    check(min(f, z/q-a*(1+j/q)) <= c*z)
+                if t == 1:
+                    check(c == 1/q)
+            # Interpolation between the noise moment and the coefficient moment.
+            p = q/(q-1)
+            for moment in (F(10001, 10000), p, (1+p)/2, 2*p, F(10**5)):
+                k = min(q, moment/(moment-1))
+                check(1 < k <= q and (k-1)*moment <= k)
+                check(1-(k-1)*(moment-1) >= 0)
+                check((k-1)*moment*(r-a) <= k*(r-a) <= 1)
+                uniform = f/(k*f + k*a)
+                line = f/(k*f + (k+1)*a)
+                check(uniform == max(f/(q*(r-a)), (1-1/moment)*f/(r-a)))
+                check(line >= max(f/(1-q*a), (1-1/moment)*f/r))
+                if moment > p and t < 1:
+                    check(line > max(f/(1-q*a), f/(k*r)))
+                    check(line == f/(k*(r-a)+a))
+                if moment <= p:
+                    check(line == f/(1-q*a))
+                if moment >= p:
+                    check(uniform == (1-1/moment)*f/(r-a))
+                if t == 1:
+                    check(uniform == line == 1/k)
+    # With m=O(L), epsilon=O(L^-6), the exponents of L below
+    # are the feedback, tail, cap and summed full-level moment factors.
+    for exponent in (2-6+2+1, 1+3-6, 1+4-6, 2+3-6):
+        check(exponent < 0)
+    print("Multiscale record vectors and exponent checks", cases)
+
+
 def budgets():
     """Blockwise probability and comparison constants."""
     for log_n in [0, 1, 17, 250, 20000]:
@@ -626,6 +705,7 @@ if __name__ == "__main__":
     record_tree()
     potentials()
     line_slots()
+    multiscale()
     budgets()
     heavy_tail_schedule()
     print("PASS - finite checks only, not a formal proof")

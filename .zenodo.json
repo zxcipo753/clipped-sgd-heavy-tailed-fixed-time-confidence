@@ -2,7 +2,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "title": "Sharp Fixed-Time Confidence Exponents for Clipped SGD under Heavy-Tailed Noise",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "At the last-iterate rate T^(−1/2) under finite variance, the optimal confidence exponent is 1/2 for preassigned clipping schedules, 1/4 for adaptive scalar updates uniformly over dimensions, and 1/6 for adaptive scalar updates on the line, up to logarithms. These rules know the failure probability δ and operate without a horizon. For smooth convex objectives with one conditionally unbiased observation per step and a bounded central norm moment of order 1 < p ≤ 2, write q = p/(p−1) and F = max{(2q+1)r−2, 0}. At rate T^(−r), 0 ≤ r ≤ 1/q, the respective powers of 1/δ are F, F/q and F/(q+1). The preassigned lower bound allows random schedules and i.i.d. additive noise on the line. Without δ as input, the sharp preassigned power rises to F/((q+1)r−1) for r > 2/(2q+1). In this range a dimension-dependent lower bound rules out F/q even for adaptive scalar updates on the line. If the scalar coefficients on observations with norm in (0, 1] have deterministic upper bounds summing to order T^r up to logarithms, the sharp adaptive powers without δ in this range are F/r on the line and F/((q+1)r−1) in dimension at least two. The guarantee is evaluated separately at each deterministic time. The Lean 4 companion proves the four numbered theorems and three numbered lemmas.",
+  "description": "For horizon-free clipped SGD at last-iterate rate T^(−1/2) under finite variance, the sharp powers of 1/δ are 1/2 for preassigned schedules, 1/4 for adaptive scalar steps uniformly over dimensions, and 1/6 for adaptive scalar steps on the line, up to logarithms. Withholding δ changes the powers to 1, 1/2 and 1/2. The loss is evaluated separately at each deterministic time for smooth convex objectives with one conditionally unbiased gradient observation per round. For a bounded conditional central norm moment of order 1 < p ≤ 2, put q = p/(p−1), F = (2q+1)r−2 and a = 1−qr. At rate T^(−r) with 2/(2q+1) < r ≤ 1/q, the three powers with δ supplied are F, F/q and F/(q+1). The middle value is due to Agrawal. Without δ the corresponding powers are F/(r−a), F/[q(r−a)] and F/(1−qa). The preassigned converses allow random schedules and i.i.d. additive noise on the line.\n\nThis expansion gives matching adaptive upper bounds without a confidence input by controlling recovery at several loss levels. It separates a bound on the total step size along every trajectory from deterministic bounds on individual steps, and determines the optimal dimension-uniform exponent under a moment restriction on the coefficients.",
   "keywords": [
     "stochastic convex optimization",
     "gradient clipping",
